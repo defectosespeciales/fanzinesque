@@ -13,6 +13,7 @@ window.FZ = window.FZ || {};
   const mode = () => ($('input[name="encuadernacion"]:checked') || {}).value || 'anillable';
 
   function updateSummary() {
+    $('#batchInstr').href = mode() === 'pegable' ? 'assets/instr-pegables.svg' : 'assets/instr-anillables.svg';
     const box = $('#batchSummary');
     if (!st.source) {
       box.textContent = '';
@@ -133,6 +134,7 @@ window.FZ = window.FZ || {};
     tip.innerHTML = mode() === 'pegable' && results.length > 1
       ? 'Imprime cada PNG en A4 apaisado, al 100&nbsp;% y a 300&nbsp;ppp, y dobla cada fanzine como siempre. Después pega la última página de cada fanzine con la primera del siguiente: las dos llevan el mismo número.'
       : 'Imprime cada PNG en A4 apaisado, al 100&nbsp;% y a 300&nbsp;ppp, dobla cada fanzine como siempre y únelos con anillas o espiral.';
+    tip.innerHTML += ` Mira las <a href="${$('#batchInstr').href}" target="_blank" rel="noopener">instrucciones</a> y cómo se dobla <a href="assets/instr-8p.svg" target="_blank" rel="noopener">cada fanzine de 8 páginas</a>.`;
     out.appendChild(tip);
     out.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }

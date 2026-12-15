@@ -99,7 +99,7 @@ window.FZ = window.FZ || {};
       name: '8 páginas',
       description: 'Fanzine de 8 páginas en un solo A4',
       icon: 'assets/f8p.png',
-      instructions: 'assets/zine-instructions-8-page.jpg',
+      instructions: 'assets/instr-8p.svg',
       pages: 8,
       // Tamaño de cada página en su orientación de lectura (vertical).
       pageW: 877, pageH: 1240,
@@ -119,7 +119,7 @@ window.FZ = window.FZ || {};
       name: '16 páginas',
       description: 'Fanzine de 16 páginas en un solo A4',
       icon: 'assets/f16p.png',
-      instructions: 'assets/zine-instructions-16-page.jpg',
+      instructions: 'assets/instr-16p.svg',
       pages: 16,
       // Las celdas son de 877 x 620 (apaisadas); cada página vertical de 620 x 877
       // se gira 90 o 270 grados para encajar.
@@ -142,7 +142,7 @@ window.FZ = window.FZ || {};
       name: '14 páginas apaisadas',
       description: 'Dos minifanzines apaisados de 7 páginas que se pegan entre sí',
       icon: 'assets/f14p.png',
-      instructions: 'assets/zine-instructions-8-page.jpg',
+      instructions: 'assets/instr-14p.svg',
       tip: 'Imprime en A4 apaisado, al 100&nbsp;% y a 300&nbsp;ppp (sin «ajustar a la página»). ' +
         'Corta primero por la <b>línea central gruesa</b>: salen dos tiras. Dobla y corta cada tira como un fanzine de 8 páginas ' +
         'y pega la página rayada del primero con la página rayada del segundo.',
@@ -175,7 +175,7 @@ window.FZ = window.FZ || {};
       name: '8 páginas a doble cara',
       description: 'Fanzine de 16 páginas: 8 por cada cara de un A4',
       icon: 'assets/f8x2p.png',
-      instructions: 'assets/zine-instructions-8-page.jpg',
+      instructions: 'assets/instr-8x2p.svg',
       pages: 16,
       pageW: 877, pageH: 1240,
       sheets: [

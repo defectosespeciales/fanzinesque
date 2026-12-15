@@ -363,7 +363,7 @@ window.FZ = window.FZ || {};
 
     const tip = document.createElement('p');
     tip.className = 'tip';
-    tip.innerHTML = t.tip ? `${t.tip} Más detalles en las <a href="${t.instructions}" target="_blank" rel="noopener">instrucciones de doblado</a> de 8 páginas.` :
+    tip.innerHTML = t.tip ? `${t.tip} Mira las <a href="${t.instructions}" target="_blank" rel="noopener">instrucciones de doblado y montaje</a>.` :
       (sheets.length > 1
         ? 'Imprime la <b>cara A</b> por un lado y la <b>cara B</b> por el otro de la misma hoja A4 (doble cara, volteo por el borde largo), al 100&nbsp;% y a 300&nbsp;ppp. '
         : 'Imprime en A4 apaisado, al 100&nbsp;% y a 300&nbsp;ppp (sin «ajustar a la página»). ') +

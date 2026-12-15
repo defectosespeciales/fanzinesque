@@ -38,7 +38,7 @@ js/batch-ui.js    interfaz del modo PDF/ZIP
 js/app.js         interfaz de los modos manuales
 vendor/pdf.min.js, pdf.worker.min.js   pdf.js 3.11.174 (Mozilla, Apache-2.0), con isEvalSupported: false
 vendor/fflate.min.js                   fflate 0.8.4 (MIT): leer y crear ZIP
-assets/           logo, iconos e instrucciones
+assets/           logo, iconos e instrucciones visuales de doblado (instr-*.svg)
 ```
 
 ## Publicar
