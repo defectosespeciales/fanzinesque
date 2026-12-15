@@ -177,9 +177,10 @@ window.FZ = window.FZ || {};
       const w = ctx.measureText(label).width;
       ctx.save();
       ctx.fillStyle = '#ffffff';
-      ctx.fillRect(x1 + 40, y1 - 26, w + 20, 52);
+      // Debajo de la línea, dentro de la página rayada: no toca la imagen de arriba.
+      ctx.fillRect(x1 + 40, y1 + 12, w + 20, 52);
       ctx.restore();
-      ctx.fillText(label, x1 + 50, y1);
+      ctx.fillText(label, x1 + 50, y1 + 38);
     }
     ctx.restore();
   }
