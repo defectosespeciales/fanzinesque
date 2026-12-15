@@ -154,7 +154,74 @@ window.FZ = window.FZ || {};
     }
 
     drawGuides(ctx, sheet.lines);
+    if (sheet.cutLines) drawCutLines(ctx, sheet.cutLines);
     return canvas;
+  }
+
+  /** Línea de corte principal, más visible: negra, 5 px, guiones largos y tijera. */
+  function drawCutLines(ctx, lines) {
+    ctx.save();
+    ctx.strokeStyle = '#000000';
+    ctx.fillStyle = '#000000';
+    ctx.lineWidth = 5;
+    ctx.setLineDash([36, 16]);
+    for (const [x1, y1, x2, y2] of lines) {
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+      ctx.stroke();
+      ctx.font = 'bold 44px "Segoe UI Symbol", "Apple Symbols", "DejaVu Sans", sans-serif';
+      ctx.textBaseline = 'middle';
+      ctx.textAlign = 'left';
+      const label = '✂ CORTAR';
+      const w = ctx.measureText(label).width;
+      ctx.save();
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(x1 + 40, y1 - 26, w + 20, 52);
+      ctx.restore();
+      ctx.fillText(label, x1 + 50, y1);
+    }
+    ctx.restore();
+  }
+
+  /**
+   * Página de pegado rayada (para formatos que unen dos minifanzines).
+   * lines: textos que se escriben en el centro.
+   */
+  function renderHatchedGluePage(w, h, lines) {
+    const c = makeCanvas(w, h);
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, w, h);
+    ctx.save();
+    ctx.strokeStyle = '#b8b8b8';
+    ctx.lineWidth = 4;
+    for (let x = -h; x < w + h; x += 48) {
+      ctx.beginPath();
+      ctx.moveTo(x, h);
+      ctx.lineTo(x + h, 0);
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    const size = Math.round(Math.min(w, h) * 0.075);
+    ctx.font = `bold ${size}px "Courier New", Courier, monospace`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    const lh = size * 1.35;
+    const boxW = Math.max(...lines.map((t) => ctx.measureText(t).width)) + size * 1.5;
+    const boxH = lh * lines.length + size;
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect((w - boxW) / 2, (h - boxH) / 2, boxW, boxH);
+    ctx.strokeStyle = '#222222';
+    ctx.lineWidth = 3;
+    ctx.strokeRect((w - boxW) / 2, (h - boxH) / 2, boxW, boxH);
+    ctx.fillStyle = '#222222';
+    lines.forEach((t, i) => {
+      if (i > 0) ctx.font = `${Math.round(size * 0.8)}px "Courier New", Courier, monospace`;
+      ctx.fillText(t, w / 2, h / 2 + (i - (lines.length - 1) / 2) * lh);
+    });
+    return c;
   }
 
   /**
@@ -168,6 +235,10 @@ window.FZ = window.FZ || {};
       const slot = slots[i] || {};
       pages.push(renderPage(slot.image || null, slot.mode || 'recorte', template.pageW, template.pageH));
     }
+    // Páginas fijas de pegado (no las rellena el usuario).
+    for (const [key, lines] of Object.entries(template.gluePages || {})) {
+      pages[key] = renderHatchedGluePage(template.pageW, template.pageH, lines);
+    }
     const sheets = template.sheets.map((sheet) => ({
       label: sheet.label,
       canvas: renderSheet(sheet, pages)
@@ -175,5 +246,5 @@ window.FZ = window.FZ || {};
     return { pages, sheets };
   }
 
-  FZ.render = { makeCanvas, loadImage, renderPage, renderSheet, buildZine };
+  FZ.render = { makeCanvas, loadImage, renderPage, renderSheet, buildZine, renderHatchedGluePage };
 })();

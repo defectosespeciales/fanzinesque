@@ -32,7 +32,7 @@ window.FZ = window.FZ || {};
       b.type = 'button';
       b.className = 'format' + (t.id === state.templateId ? ' active' : '');
       b.setAttribute('aria-pressed', t.id === state.templateId);
-      b.innerHTML = `<img src="${t.icon}" alt=""><span>${t.name}</span>`;
+      b.innerHTML = (t.icon ? `<img src="${t.icon}" alt="">` : `<span class="format-icon" aria-hidden="true">${t.iconText}</span>`) + `<span>${t.name}</span>`;
       b.title = t.description;
       b.addEventListener('click', () => {
         if (state.templateId === t.id) return;
@@ -68,6 +68,8 @@ window.FZ = window.FZ || {};
   // Rejilla de páginas
   // ---------------------------------------------------------------------------
   function pageLabel(i, total) {
+    const custom = template().labels;
+    if (custom && custom[i]) return `Pág. ${i} · ${custom[i]}`;
     if (i === 1) return 'Pág. 1 · portada';
     if (i === total) return `Pág. ${i} · contraportada`;
     return `Pág. ${i}`;
@@ -358,7 +360,7 @@ window.FZ = window.FZ || {};
 
     const tip = document.createElement('p');
     tip.className = 'tip';
-    tip.innerHTML =
+    tip.innerHTML = t.tip ? `${t.tip} Más detalles en las <a href="${t.instructions}" target="_blank" rel="noopener">instrucciones de doblado</a> de 8 páginas.` :
       (sheets.length > 1
         ? 'Imprime la <b>cara A</b> por un lado y la <b>cara B</b> por el otro de la misma hoja A4 (doble cara, volteo por el borde largo), al 100&nbsp;% y a 300&nbsp;ppp. '
         : 'Imprime en A4 apaisado, al 100&nbsp;% y a 300&nbsp;ppp (sin «ajustar a la página»). ') +

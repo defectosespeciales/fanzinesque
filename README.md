@@ -10,6 +10,7 @@ Para probarlo, abre `index.html` con doble clic. También funciona desde `file:/
 |---|---|
 | 8 páginas | 1 PNG A4 (3508 × 2480) |
 | 16 páginas | 1 PNG A4 |
+| 14 páginas apaisadas | 1 PNG A4: dos minifanzines apaisados de 7 páginas (mitad superior 1–7, mitad inferior 8–14) que se unen pegando sus páginas rayadas. Lleva una línea de corte central más gruesa |
 | 8 páginas a doble cara | 2 PNG (cara A y cara B) |
 
 ### Desde PDF o ZIP (nuevo)

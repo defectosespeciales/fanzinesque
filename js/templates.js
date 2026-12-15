@@ -66,6 +66,27 @@ window.FZ = window.FZ || {};
     [2631, 0, 2631, 1860]
   ];
 
+  /**
+   * Marcas de un fanzine clásico de 8 páginas (4 x 2 celdas) que ocupa una franja
+   * de alto 2*cellH empezando en oy. Mismo estilo que LINES_8, a otra escala.
+   */
+  function lines8Band(oy, cellW, cellH) {
+    const W = SHEET_W - 1;
+    const top = oy;
+    const mid = oy + cellH;
+    const bot = oy + 2 * cellH - 1;
+    const xs = [0, cellW, cellW * 2, cellW * 3, W];
+    const out = [[cellW, mid, cellW * 3, mid]]; // ranura central (corte)
+    for (const x of xs) {
+      const x1 = Math.max(0, x - 32);
+      const x2 = Math.min(W, x + 32);
+      out.push([x1, top, x2, top], [x, top, x, top + 31]);
+      out.push([x1, bot, x2, bot], [x, bot - 31, x, bot]);
+      out.push([x1, mid, x2, mid], [x, mid - 32, x, mid + 31]);
+    }
+    return out;
+  }
+
   FZ.SHEET_W = SHEET_W;
   FZ.SHEET_H = SHEET_H;
 
@@ -110,6 +131,39 @@ window.FZ = window.FZ || {};
           [0, 1860, 5, 90], [877, 1860, 6, 270], [1754, 1860, 13, 90], [2631, 1860, 14, 270]
         ],
         lines: LINES_16
+      }]
+    },
+
+    '14p': {
+      id: '14p',
+      name: '14 páginas apaisadas',
+      description: 'Dos minifanzines apaisados de 7 páginas que se pegan entre sí',
+      iconText: '14p',
+      instructions: 'assets/zine-instructions-8-page.jpg',
+      tip: 'Imprime en A4 apaisado, al 100&nbsp;% y a 300&nbsp;ppp (sin «ajustar a la página»). ' +
+        'Corta primero por la <b>línea central gruesa</b>: salen dos tiras. Dobla y corta cada tira como un fanzine de 8 páginas ' +
+        'y pega la página rayada del primero con la página rayada del segundo.',
+      pages: 14,
+      labels: { 1: 'portada', 7: 'fin del 1º', 8: 'inicio del 2º', 14: 'contraportada' },
+      // Páginas apaisadas: cada celda es una página de 877 x 620 sin girar 90°.
+      pageW: 877, pageH: 620,
+      gluePages: {
+        G1: ['PEGAR AQUÍ', 'con la portada rayada', 'del 2º minifanzine'],
+        G2: ['PEGAR AQUÍ', 'con la contraportada rayada', 'del 1º minifanzine']
+      },
+      sheets: [{
+        label: '',
+        cellW: 877, cellH: 620,
+        cells: [
+          // Mitad superior: minifanzine 1 (páginas 1-7 + pegado)
+          [0, 0, 1, 180], [877, 0, 'G1', 180], [1754, 0, 7, 180], [2631, 0, 6, 180],
+          [0, 620, 2, 0], [877, 620, 3, 0], [1754, 620, 4, 0], [2631, 620, 5, 0],
+          // Mitad inferior: minifanzine 2 (pegado + páginas 8-14)
+          [0, 1240, 'G2', 180], [877, 1240, 14, 180], [1754, 1240, 13, 180], [2631, 1240, 12, 180],
+          [0, 1860, 8, 0], [877, 1860, 9, 0], [1754, 1860, 10, 0], [2631, 1860, 11, 0]
+        ],
+        lines: [...lines8Band(0, 877, 620), ...lines8Band(1240, 877, 620)],
+        cutLines: [[0, 1240, SHEET_W, 1240]]
       }]
     },
 
