@@ -1,3 +1,6 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later
+ * Fanzinesque — © 2026 DFX (defectosespeciales.com)
+ */
 /*
  * Motor de imposición: sustituye a Imagick (pic.php) y a GD (flipbook.php).
  * Todo ocurre en el navegador con Canvas 2D; las imágenes no salen del dispositivo.

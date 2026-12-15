@@ -1,3 +1,6 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later
+ * Fanzinesque — © 2026 DFX (defectosespeciales.com)
+ */
 /*
  * Plantillas de imposición de Fanzinesque.
  * Coordenadas copiadas de los pic.php originales (A4 apaisado, 3508 x 2480 px a 300 ppp).

@@ -1,3 +1,6 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later
+ * Fanzinesque — © 2026 DFX (defectosespeciales.com)
+ */
 /*
  * Modo "Desde PDF o ZIP": convierte un PDF A4 o un ZIP de imágenes verticales en
  * varios fanzines de 8 páginas, anillables o pegables entre sí.

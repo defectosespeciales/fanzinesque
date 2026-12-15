@@ -1,3 +1,6 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later
+ * Fanzinesque — © 2026 DFX (defectosespeciales.com)
+ */
 /*
  * Interfaz del modo "Desde PDF o ZIP".
  */

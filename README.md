@@ -44,3 +44,10 @@ assets/           logo, iconos e instrucciones
 ## Publicar
 - **Itch.io**: haz un ZIP con el contenido de esta carpeta (con `index.html` en la raíz) y súbelo como proyecto HTML.
 - **GitHub Pages / Cloudflare Pages / Netlify**: sube la carpeta tal cual. No hay paso de compilación.
+
+## Licencia
+- **Código** (`index.html`, `css/`, `js/`): © 2026 DFX · defectosespeciales.com. Se distribuye bajo **GNU GPL v3 o posterior** (`GPL-3.0-or-later`), con el texto completo en [`LICENSE`](LICENSE). Puedes usarlo, estudiarlo, modificarlo y redistribuirlo, pero cualquier versión derivada que publiques tiene que llevar también la GPL y su código fuente.
+- **Logos y gráficos** (`assets/`, `favicon.ico`): © 2026 DFX · defectosespeciales.com. Se distribuyen bajo **Creative Commons Atribución-NoComercial 4.0 Internacional** (`CC BY-NC 4.0`), con el texto completo en [`assets/LICENSE-CC-BY-NC-4.0.txt`](assets/LICENSE-CC-BY-NC-4.0.txt). Puedes compartirlos y adaptarlos citando la autoría, pero no con fines comerciales.
+- **Librerías de terceros** (`vendor/`): conservan sus propias licencias. pdf.js va bajo Apache-2.0 y fflate bajo MIT, con sus textos junto a cada una.
+- Los fanzines que crea cada persona con la herramienta son suyos. Estas licencias no se aplican a ellos.
+
