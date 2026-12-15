@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="generator" content="DFX">
+  <meta name="description" content="Crea en un click tu propio fanzine de 8 o 16 páginas en un solo A4, o convierte un PDF entero en varios fanzines. Todo ocurre en tu navegador: tus archivos no se suben a ningún sitio.">
+  <title>Fanzinesque</title>
+  <link rel="icon" href="favicon.ico">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <header class="top">
+    <img class="logo" src="assets/fanzinesque.png" alt="Fanzinesque">
+    <p class="claim">Crea tu fanzine en un solo A4. Tus archivos no salen de tu ordenador.</p>
+  </header>
+
+  <nav id="formats" class="formats" aria-label="Formato del fanzine"></nav>
+
+  <main class="layout">
+    <section id="manual" class="editor" aria-label="Páginas del fanzine">
+      <div class="toolbar">
+        <span id="counter" class="counter"></span>
+        <button type="button" id="varias" class="link">+ Añadir varias imágenes</button>
+        <button type="button" id="reset" class="link danger">Resetear todo</button>
+      </div>
+
+      <div id="pages" class="pages"></div>
+
+      <p class="hint">Arrastra una imagen sobre otra para intercambiarlas. Formatos: JPG, PNG, WebP (y HEIC en Safari).</p>
+
+      <fieldset class="modes">
+        <legend>Modo de ajuste por defecto</legend>
+        <label><input type="radio" name="modo-ajuste" value="recorte" checked> Ajustar a los bordes y centrar</label>
+        <label><input type="radio" name="modo-ajuste" value="ajustar-alto"> Ajustar al alto</label>
+        <label><input type="radio" name="modo-ajuste" value="ajustar-ancho"> Ajustar al ancho</label>
+        <button type="button" id="aplicar" class="link">Aplicar a todas las páginas</button>
+      </fieldset>
+
+      <div class="create">
+        <button type="button" id="crear" class="btn big">CREAR ZINE</button>
+        <a id="instrucciones" class="link" target="_blank" rel="noopener">Instrucciones de doblado y montaje</a>
+      </div>
+    </section>
+
+    <section id="batch" class="editor" aria-label="Crear fanzines desde un PDF o un ZIP" hidden>
+      <div id="batchDrop" class="bigdrop" tabindex="0" role="button">
+        <span id="batchFileText">Arrastra aquí un PDF o un ZIP con imágenes en vertical, o pulsa para elegirlo</span>
+      </div>
+      <p class="hint">Cada página del PDF (o cada imagen del ZIP, por orden de nombre) será una página del fanzine, recortada al centro a proporción A4 (1:1,414). Se generan fanzines de 8 páginas.</p>
+
+      <fieldset class="modes">
+        <legend>Encuadernación</legend>
+        <label><input type="radio" name="encuadernacion" value="anillable" checked> <b>Anillables</b>: fanzines de 8 páginas independientes, para unir con anillas o espiral.</label>
+        <label><input type="radio" name="encuadernacion" value="pegable"> <b>Pegables</b>: la última página de cada fanzine se pega con la primera del siguiente (7 + 6 + … + 7 páginas de contenido). Las páginas de pegado van numeradas.</label>
+      </fieldset>
+
+      <p id="batchSummary" class="summary" aria-live="polite"></p>
+
+      <div class="create">
+        <button type="button" id="batchCrear" class="btn big" disabled>CREAR FANZINES</button>
+        <button type="button" id="batchCancel" class="link danger" hidden>Cancelar</button>
+        <a class="link" href="assets/zine-instructions-8-page.jpg" target="_blank" rel="noopener">Instrucciones de doblado y montaje</a>
+      </div>
+      <progress id="batchProgress" class="progress" hidden></progress>
+      <p id="batchStatus" class="status" aria-live="polite"></p>
+    </section>
+
+    <section id="result" class="result" hidden aria-live="polite"></section>
+  </main>
+
+  <footer class="foot">Fanzinesque V.2 · <a href="https://www.defectosespeciales.com" target="_blank" rel="noopener">DFX</a></footer>
+
+  <script src="vendor/pdf.min.js"></script>
+  <script src="vendor/fflate.min.js"></script>
+  <script src="js/templates.js"></script>
+  <script src="js/render.js"></script>
+  <script src="js/export.js"></script>
+  <script src="js/batch.js"></script>
+  <script src="js/batch-ui.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
