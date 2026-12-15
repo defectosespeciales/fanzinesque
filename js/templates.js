@@ -138,7 +138,7 @@ window.FZ = window.FZ || {};
       id: '14p',
       name: '14 páginas apaisadas',
       description: 'Dos minifanzines apaisados de 7 páginas que se pegan entre sí',
-      iconText: '14p',
+      icon: 'assets/f14p.png',
       instructions: 'assets/zine-instructions-8-page.jpg',
       tip: 'Imprime en A4 apaisado, al 100&nbsp;% y a 300&nbsp;ppp (sin «ajustar a la página»). ' +
         'Corta primero por la <b>línea central gruesa</b>: salen dos tiras. Dobla y corta cada tira como un fanzine de 8 páginas ' +

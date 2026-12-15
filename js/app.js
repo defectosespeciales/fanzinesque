@@ -48,7 +48,7 @@ window.FZ = window.FZ || {};
     const isBatch = state.templateId === 'batch';
     batchBtn.className = 'format' + (isBatch ? ' active' : '');
     batchBtn.setAttribute('aria-pressed', isBatch);
-    batchBtn.innerHTML = '<span class="format-icon" aria-hidden="true">PDF<br>ZIP</span><span>Desde PDF o ZIP</span>';
+    batchBtn.innerHTML = '<img src="assets/flibropdf.png" alt=""><span>Desde PDF o ZIP</span>';
     batchBtn.title = 'Convierte un PDF A4 o un ZIP de imágenes en varios fanzines de 8 páginas';
     batchBtn.addEventListener('click', () => {
       if (state.templateId === 'batch') return;
