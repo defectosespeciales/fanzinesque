@@ -264,60 +264,38 @@ def p16_cut():
     s += scissors(x + 3 * cw, y - 14, 90, 0.8)
     return s
 
-def p16_snake():
-    cw, ch, g = 40, 34, 16
-    w = 4 * cw + 3 * g
-    x, y = (PW - w) / 2, (PH - 4 * ch) / 2 + 12
-    s = ''
-    # puentes primero (0-1 abajo, 1-2 arriba, 2-3 abajo)
-    for c, top in ((0, False), (1, True), (2, False)):
-        xx = x + c * (cw + g) + cw
-        yy = y if top else y + 3 * ch
-        s += rect(xx - 2, yy, g + 4, ch, 'paper')
-    for c in range(4):
-        xx = x + c * (cw + g)
-        s += rect(xx, y, cw, 4 * ch, 'paper')
-        for r in range(1, 4): s += line(xx, y + r * ch, xx + cw, y + r * ch, 'fold')
-    # tapar el borde entre columna y puente, y marcar el pliegue
-    for c, top in ((0, False), (1, True), (2, False)):
-        xx = x + c * (cw + g) + cw
-        yy = y if top else y + 3 * ch
-        s += f'<rect x="{xx - 1.5:.1f}" y="{yy + 1.3:.1f}" width="{g + 3:.1f}" height="{ch - 2.6:.1f}" fill="#fff"/>'
-        s += line(xx, yy + 1, xx, yy + ch - 1, 'fold') + line(xx + g, yy + 1, xx + g, yy + ch - 1, 'fold')
-    # flechas de separar
-    s += straight(PW / 2 - 18, y - 14, PW / 2 - 58, y - 14) + straight(PW / 2 + 18, y - 14, PW / 2 + 58, y - 14)
+def zz(pts):
+    return polyline(pts, 'paper').replace('class="paper"', 'fill="none" stroke="#333" stroke-width="2.6" stroke-linejoin="round"')
+
+def p16_hfold():
+    """Plegar en acordeón por las líneas horizontales (perfil en zigzag a la derecha)."""
+    w, h = 140, 124
+    x, y = 34, (PH - h) / 2 + 12
+    cw, ch = w / 4, h / 4
+    s = rect(x, y, w, h, 'paper')
+    for c in range(1, 4): s += line(x + c * cw, y, x + c * cw, y + h, 'cell')
+    s += line(x + cw, y, x + cw, y + 3 * ch, 'paper') + line(x + 2 * cw, y + ch, x + 2 * cw, y + h, 'paper')
+    s += line(x + 3 * cw, y, x + 3 * cw, y + 3 * ch, 'paper')
+    for r in range(1, 4): s += line(x - 6, y + r * ch, x + w + 6, y + r * ch, 'fold')
+    zx = x + w + 30
+    s += zz([(zx + (0 if i % 2 == 0 else 26), y + i * ch) for i in range(5)])
+    s += straight(zx + 13, y - 26, zx + 13, y - 6) + straight(zx + 13, y + h + 26, zx + 13, y + h + 6)
     return s
 
-def p16_accordion():
-    # una columna -> acordeón de lado -> taco
+def p16_vfold():
+    """Queda una tira de 4 celdas: plegarla en acordeón por las líneas verticales."""
+    w, h = 176, 46
+    x, y = (PW - w) / 2, 62
     s = ''
-    x, y, cw, ch = 30, 52, 44, 30
-    s += rect(x, y, cw, 4 * ch, 'paper')
-    for r in range(1, 4): s += line(x, y + r * ch, x + cw, y + r * ch, 'fold')
-    s += straight(x + cw + 10, y + 2 * ch, x + cw + 36, y + 2 * ch)
-    zx = x + cw + 46
-    pts = [(zx + (0 if i % 2 == 0 else 46), y + 6 + i * 26) for i in range(5)]
-    s += polyline(pts, 'paper').replace('class="paper"', 'fill="none" stroke="#333" stroke-width="2.6" stroke-linejoin="round"')
-    s += straight(zx + 62, y + 2 * ch, zx + 88, y + 2 * ch)
-    bx = zx + 98
-    for i in range(3, -1, -1): s += rect(bx + i * 3, y + 2 * ch - 22 + i * 3, 40, 30, 'paper')
+    for i in range(3, 0, -1): s += rect(x + i * 3, y + i * 3, w, h, 'paper')
+    s += rect(x, y, w, h, 'paper')
+    for c in range(1, 4): s += line(x + c * w / 4, y - 6, x + c * w / 4, y + h + 6, 'fold')
+    zy = y + h + 40
+    s += zz([(x + i * w / 4, zy + (0 if i % 2 == 0 else 26)) for i in range(5)])
+    s += straight(x - 30, zy + 13, x - 8, zy + 13) + straight(x + w + 30, zy + 13, x + w + 8, zy + 13)
     return s
 
-def p16_stack():
-    s = ''
-    w, h, g = 34, 52, 20
-    x, y = (PW - (4 * w + 3 * g)) / 2, 84
-    for c in range(4):
-        xx = x + c * (w + g)
-        for i in range(3, -1, -1): s += rect(xx + i * 2.5, y + i * 2.5, w, h, 'paper')
-    for c, top in ((0, False), (1, True), (2, False)):
-        xx = x + c * (w + g) + w
-        yy = y if top else y + h - 14
-        s += rect(xx, yy, g, 14, 'paper')
-    s += curved(x + 4 * w + 3 * g - 12, y - 10, x + 14, y - 10, bend=0.28)
-    return s
-
-compose([p16_cut(), p16_snake(), p16_accordion(), p16_stack(), p_booklet()], 'instr-16p.svg')
+compose([p16_cut(), p16_hfold(), p16_vfold(), p_booklet()], 'instr-16p.svg')
 
 # --- 14 páginas apaisadas --------------------------------------------------
 def p14_cut():
