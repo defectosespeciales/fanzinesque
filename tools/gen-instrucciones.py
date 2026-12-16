@@ -137,7 +137,6 @@ def p_slit(w=190, h=120, hatch=()):
     s = rect(x + 5, y + 5, hw, h, 'back')
     s += sheet(x, y, hw, h, 2, 2, creases=False)
     s += line(x + hw / 2, y, x + hw / 2, y + h, 'fold')
-    s += rect(x - 6, y, 6, h, 'dark')        # canto del pliegue
     s += line(x, y + h / 2, x + hw / 2, y + h / 2, 'cut')
     s += scissors(x + hw / 2 + 24, y + h / 2, 180, 1.05)
     return s
