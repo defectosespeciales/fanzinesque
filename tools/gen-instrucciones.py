@@ -381,18 +381,26 @@ def pp_sheets():
     return s
 
 def pp_glue():
-    w, h = 50, 72
-    xs = [16, 106, 196]
-    y = 74
+    """Vista de canto: los librillos en fila, con las caras rayadas enfrentadas,
+    cola entre ellos y flechas que los juntan."""
+    bw, bh, gap = 34, 112, 40
+    n = 3
+    total = n * bw + (n - 1) * gap
+    x0, y = (PW - total) / 2, 62
     s = ''
-    for k, x in enumerate(xs):
-        s += booklet(x, y, w, h, 'paper', layers=2)
-        if k > 0: s += rect(x, y, 10, h, 'hatch')
-        if k < 2: s += rect(x + w - 10, y, 10, h, 'hatch')
-    for k in range(2):
-        gx = (xs[k] + w + xs[k + 1]) / 2 + 3
-        s += glue(gx, y - 16, 0.85)
-        s += straight(xs[k] + w + 10, y + h + 22, xs[k + 1] - 4, y + h + 22, 'arrow2')
+    for k in range(n):
+        x = x0 + k * (bw + gap)
+        s += rect(x, y, bw, bh, 'paper')
+        for i in range(1, 5):
+            xx = x + i * bw / 5
+            s += line(xx, y + 4, xx, y + bh - 4, 'cell')
+        if k > 0: s += rect(x, y, 7, bh, 'hatch')
+        if k < n - 1: s += rect(x + bw - 7, y, 7, bh, 'hatch')
+    for k in range(n - 1):
+        gx = x0 + k * (bw + gap) + bw + gap / 2
+        s += glue(gx, y + bh / 2, 0.9)
+    s += straight(x0 - 30, y + bh / 2, x0 - 6, y + bh / 2)
+    s += straight(x0 + total + 30, y + bh / 2, x0 + total + 6, y + bh / 2)
     return s
 
 def pp_marks():
