@@ -1,12 +1,12 @@
-# Fanzinesque V.2 (JavaScript)
+# Fanzinesque V.2
 
 *English below first · [Versión en español más abajo](#español)*
 
 ## English
 
-A4 zine maker. It runs **entirely in the browser**: no PHP, no server, no gallery, and your files are never uploaded or stored anywhere. The result downloads as a **300 dpi PNG**, ready to print.
+A4 zine maker. It runs **entirely in the browser**: your files are never uploaded or stored anywhere. The result downloads as a **300 dpi PNG**, ready to print.
 
-**Use it online:** https://defectosespeciales.github.io/fanzinesque/ — or open `index.html` with a double click (it also works from `file://`).
+**Use it online:** https://defectosespeciales.github.io/fanzinesque/
 
 It is bilingual: it starts in English, or in Spanish if your browser is set to Spanish, and you can switch with the EN/ES selector. The printed marks (“✂ CUT”, “GLUE HERE”…) come out in the chosen language.
 
@@ -38,18 +38,17 @@ Download one PNG per zine, or **all of them in a ZIP**.
 - **Third-party libraries** (`vendor/`): keep their own licenses. pdf.js is Apache-2.0 and fflate is MIT, with their texts next to each one.
 - The zines people make with the tool belong to them. These licenses do not apply to them.
 
----
 
 ## Español
 
-Generador de fanzines en A4. Funciona **entero en el navegador**: no hay PHP, ni servidor, ni galería, y los archivos del usuario no se suben ni se guardan en ningún sitio. El resultado se descarga en **PNG a 300 ppp**, listo para imprenta.
+Generador de fanzines en A4. Funciona **entero en el navegador**: los archivos del usuario no se suben ni se guardan en ningún sitio. El resultado se descarga en **PNG a 300 ppp**, listo para imprenta.
 
-**Úsalo en línea:** https://defectosespeciales.github.io/fanzinesque/ — o abre `index.html` con doble clic (también funciona desde `file://`).
+**Úsalo en línea:** https://defectosespeciales.github.io/fanzinesque/
 
 Es bilingüe: arranca en inglés, o en español si el navegador está en español, y se puede cambiar con el selector EN/ES. Las marcas impresas («✂ CORTAR», «PEGAR AQUÍ»…) salen en el idioma elegido.
 
 ### Modos
-#### Manuales (como la V.1, sin flipbook ni PDF)
+#### Manuales
 | Formato | Salida |
 |---|---|
 | 8 páginas | 1 PNG A4 (3508 × 2480) |
@@ -75,3 +74,4 @@ Descarga: un PNG por fanzine, o **todos en un ZIP**.
 - **Logos y gráficos** (`assets/`, `favicon.ico`): © 2026 DFX · defectosespeciales.com. Se distribuyen bajo **Creative Commons Atribución-NoComercial 4.0 Internacional** (`CC BY-NC 4.0`), con el texto completo en [`assets/LICENSE-CC-BY-NC-4.0.txt`](assets/LICENSE-CC-BY-NC-4.0.txt). Puedes compartirlos y adaptarlos citando la autoría, pero no con fines comerciales.
 - **Librerías de terceros** (`vendor/`): conservan sus propias licencias. pdf.js va bajo Apache-2.0 y fflate bajo MIT, con sus textos junto a cada una.
 - Los fanzines que crea cada persona con la herramienta son suyos. Estas licencias no se aplican a ellos.
+  
