@@ -355,7 +355,19 @@ def p14_done():
     s += rect(x, y, w, h, 'paper') + line(x, y, x, y + h, 'cut')
     return s
 
-compose([p14_cut(), p14_split(), p14_mini(), p14_glue(), p14_done()], 'instr-14p.svg')
+def x2(svg):
+    """Marca de 'repetir con las dos tiras': dos tiras pequeñas apiladas en la esquina."""
+    b = ''
+    for i in (1, 0):
+        b += rect(46 + i * 6, 12 + i * 6, 38, 14, 'paper')
+        b += rect(46 + i * 6 + 9.5, 12 + i * 6, 9.5, 7, 'hatch')
+    return svg + b
+
+hs = ((1, 0),)
+compose([p14_cut(), p14_split(),
+         x2(p_fold_long(hatch=hs)), x2(p_creases(hatch=hs)), x2(p_slit()), x2(p_open_slit(hatch=hs)),
+         x2(p_push()), x2(p_cross()),
+         p14_glue(), p14_done()], 'instr-14p.svg')
 
 # --- Pegables --------------------------------------------------------------
 def pp_sheets():
