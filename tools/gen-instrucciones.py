@@ -176,16 +176,20 @@ def p_push(w=176, h=56, landscape=False):
     return s
 
 def p_cross(arm=58, thick=36, landscape=False):
-    """Forma de cruz (vista desde arriba) y flecha que la cierra en librito."""
-    cx, cy = PW / 2, PH / 2 + 10
-    a, t = arm, thick
-    s = rect(cx - t / 2, cy - a - t / 2, t, a, 'paper')
-    s += rect(cx - t / 2, cy + t / 2, t, a, 'back')
-    s += rect(cx - a - t / 2, cy - t / 2, a, t, 'back')
-    s += rect(cx + t / 2, cy - t / 2, a, t, 'paper')
-    s += rect(cx - t / 2, cy - t / 2, t, t, 'dark')
-    s += curved(cx + a - 2, cy - t / 2 - 10, cx + 12, cy - a + 6, bend=0.45)
-    s += curved(cx - a + 2, cy + t / 2 + 10, cx - 12, cy + a - 6, bend=0.45)
+    """Las cuatro hojas en pie alrededor del lomo central (en perspectiva) y
+    flechas que las cierran en librito."""
+    H = 104
+    dy = lambda p: (p[0], p[1] + H)
+    C = (140, 60)                                   # arista central (lomo)
+    BL, BR = (50, 48), (230, 48)                    # hojas de atrás
+    FL, FR = (88, 80), (194, 78)                    # hojas de delante
+    s = ''
+    s += poly([C, BL, dy(BL), dy(C)], 'back') + poly([C, BR, dy(BR), dy(C)], 'dark')
+    s += poly([C, FL, dy(FL), dy(C)], 'paper') + poly([C, FR, dy(FR), dy(C)], 'back')
+    s += line(C[0], C[1], C[0], C[1] + H, 'cut')
+    # flechas: cerrar las hojas
+    s += curved(BL[0] - 14, BL[1] + H - 20, BL[0] + 14, BL[1] + H + 26, bend=-0.6)
+    s += curved(BR[0] + 14, BR[1] + 30, BR[0] - 4, BR[1] - 18, bend=-0.6)
     return s
 
 def p_booklet(landscape=False, front='paper'):
