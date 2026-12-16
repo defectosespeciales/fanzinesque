@@ -152,16 +152,27 @@ def p_open_slit(w=190, h=120, hatch=()):
     return s
 
 def p_push(w=176, h=56, landscape=False):
-    """Tira doblada a lo largo con el hueco central; empujar los extremos hacia dentro."""
-    x, y = (PW - w) / 2, (PH - h) / 2 + 12
-    q = w / 4
-    s = rect(x, y, w, h, 'paper')
-    for c in (1, 3): s += line(x + q * c, y, x + q * c, y + h, 'fold')
-    s += line(x + 2 * q, y, x + 2 * q, y + h, 'fold')
-    # hueco en rombo
-    s += poly([(x + q + 6, y + h / 2), (x + 2 * q, y + 8), (x + 3 * q - 6, y + h / 2), (x + 2 * q, y + h - 8)], 'dark')
-    s += straight(x - 30, y + h / 2, x - 6, y + h / 2)
-    s += straight(x + w + 30, y + h / 2, x + w + 6, y + h / 2)
+    """Tira doblada a lo largo, de pie y en perspectiva: al empujar los extremos
+    hacia dentro, el centro se abre como una caja."""
+    H = 70                         # alto de la tira
+    dy = lambda p: (p[0], p[1] + H)
+    L0, A = (34, 92), (96, 86)     # ala izquierda
+    K, F = (146, 66), (150, 112)   # esquina trasera y delantera de la caja
+    B, R0 = (204, 84), (250, 90)   # ala derecha
+    s = ''
+    # caras traseras de la caja (interior, más oscuras)
+    s += poly([A, K, dy(K), dy(A)], 'dark') + poly([K, B, dy(B), dy(K)], 'back')
+    # alas
+    s += poly([L0, A, dy(A), dy(L0)], 'paper') + poly([B, R0, dy(R0), dy(B)], 'paper')
+    # caras delanteras
+    s += poly([A, F, dy(F), dy(A)], 'paper') + poly([F, B, dy(B), dy(F)], 'back')
+    # pliegues en las aristas verticales
+    for p in (A, F, B):
+        s += line(p[0], p[1] + 4, p[0], p[1] + H - 4, 'fold')
+    # flechas: empujar los extremos hacia el centro
+    yb = L0[1] + H + 26
+    s += straight(L0[0] - 6, yb, L0[0] + 34, yb)
+    s += straight(R0[0] + 6, yb, R0[0] - 34, yb)
     return s
 
 def p_cross(arm=58, thick=36, landscape=False):
