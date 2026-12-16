@@ -32,26 +32,6 @@ Upload a **PDF** (any size, meant for A4) or a **ZIP of portrait images**. ZIP i
 
 Download one PNG per zine, or **all of them in a ZIP**.
 
-### Files
-```
-index.html
-css/styles.css
-js/i18n.js        English and Spanish texts (EN/ES selector)
-js/templates.js   imposition templates (positions, rotations, guide lines)
-js/render.js      Canvas engine
-js/export.js      300 dpi PNG (pHYs chunk)
-js/batch.js       PDF/ZIP reading, ring-bound/glued split, glue pages
-js/batch-ui.js    PDF/ZIP mode interface
-js/app.js         manual modes interface
-vendor/pdf.min.js, pdf.worker.min.js   pdf.js 3.11.174 (Mozilla, Apache-2.0), with isEvalSupported: false
-vendor/fflate.min.js                   fflate 0.8.4 (MIT): reads and writes ZIP
-assets/           logo, icons and visual folding instructions (instr-*.svg)
-```
-
-### Publishing
-- **Itch.io**: zip the contents of this folder (with `index.html` at the root) and upload it as an HTML project.
-- **GitHub Pages / Cloudflare Pages / Netlify**: upload the folder as it is. There is no build step.
-
 ### License
 - **Code** (`index.html`, `css/`, `js/`): © 2026 DFX · defectosespeciales.com. Released under the **GNU GPL v3 or later** (`GPL-3.0-or-later`); full text in [`LICENSE`](LICENSE). You may use, study, modify and redistribute it, but any derived version you publish must also be GPL and include its source code.
 - **Logos and graphics** (`assets/`, `favicon.ico`): © 2026 DFX · defectosespeciales.com. Released under **Creative Commons Attribution-NonCommercial 4.0 International** (`CC BY-NC 4.0`); full text in [`assets/LICENSE-CC-BY-NC-4.0.txt`](assets/LICENSE-CC-BY-NC-4.0.txt). You may share and adapt them with credit, but not for commercial purposes.
@@ -89,26 +69,6 @@ Se sube un **PDF** (cualquier tamaño, pensado para A4) o un **ZIP de imágenes 
   - La marca es un número en un círculo con «PEGAR AQUÍ» y «con la primera/última página del fanzine N». Las dos páginas que se pegan llevan el mismo número.
 
 Descarga: un PNG por fanzine, o **todos en un ZIP**.
-
-### Archivos
-```
-index.html
-css/styles.css
-js/templates.js   plantillas de imposición (posiciones, giros, líneas guía)
-js/render.js      motor de Canvas
-js/export.js      PNG a 300 ppp (bloque pHYs)
-js/batch.js       lectura de PDF/ZIP, reparto anillable/pegable, páginas de pegado
-js/batch-ui.js    interfaz del modo PDF/ZIP
-js/app.js         interfaz de los modos manuales
-js/i18n.js        textos en inglés y español (selector EN/ES)
-vendor/pdf.min.js, pdf.worker.min.js   pdf.js 3.11.174 (Mozilla, Apache-2.0), con isEvalSupported: false
-vendor/fflate.min.js                   fflate 0.8.4 (MIT): leer y crear ZIP
-assets/           logo, iconos e instrucciones visuales de doblado (instr-*.svg)
-```
-
-### Publicar
-- **Itch.io**: haz un ZIP con el contenido de esta carpeta (con `index.html` en la raíz) y súbelo como proyecto HTML.
-- **GitHub Pages / Cloudflare Pages / Netlify**: sube la carpeta tal cual. No hay paso de compilación.
 
 ### Licencia
 - **Código** (`index.html`, `css/`, `js/`): © 2026 DFX · defectosespeciales.com. Se distribuye bajo **GNU GPL v3 o posterior** (`GPL-3.0-or-later`), con el texto completo en [`LICENSE`](LICENSE). Puedes usarlo, estudiarlo, modificarlo y redistribuirlo, pero cualquier versión derivada que publiques tiene que llevar también la GPL y su código fuente.
