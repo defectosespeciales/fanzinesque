@@ -10,6 +10,7 @@ window.FZ = window.FZ || {};
   const $ = (sel, root = document) => root.querySelector(sel);
   const st = { source: null, file: null, results: null, running: false, cancel: false };
 
+  const t_ = (key, params) => FZ.t(key, params);
   const mode = () => ($('input[name="encuadernacion"]:checked') || {}).value || 'anillable';
 
   function updateSummary() {
@@ -21,12 +22,16 @@ window.FZ = window.FZ || {};
       return;
     }
     const zines = FZ.batch.plan(st.source.count, mode());
-    const unidad = st.source.kind === 'pdf' ? 'páginas' : 'imágenes';
     const n = zines.length;
-    let txt = `${st.source.name}: ${st.source.count} ${unidad}. Se ${n === 1 ? 'creará 1 fanzine' : `crearán ${n} fanzines`}`;
-    if (n > 1) txt += ` (${FZ.batch.describePlan(zines)} páginas de contenido)`;
-    txt += '.';
-    if (mode() === 'pegable' && n === 1) txt += ' Cabe en un solo fanzine, así que no lleva páginas de pegado.';
+    const params = {
+      name: st.source.name,
+      count: st.source.count,
+      unit: t_(st.source.kind === 'pdf' ? 'batch.unit.pdf' : 'batch.unit.zip'),
+      n,
+      plan: n > 1 ? FZ.batch.describePlan(zines) : ''
+    };
+    let txt = t_(n === 1 ? 'batch.summary.one' : 'batch.summary.many', params);
+    if (mode() === 'pegable' && n === 1) txt += t_('batch.summary.single');
     box.textContent = txt;
     $('#batchCrear').disabled = st.running;
   }
@@ -38,7 +43,7 @@ window.FZ = window.FZ || {};
     if (st.source) st.source.close();
     st.source = null;
     st.file = file;
-    $('#batchFileText').textContent = `Abriendo ${file.name}…`;
+    $('#batchFileText').textContent = t_('batch.opening', { name: file.name });
     $('#batchDrop').classList.add('loading');
     updateSummary();
     try {
@@ -48,9 +53,9 @@ window.FZ = window.FZ || {};
     } catch (e) {
       console.error(e);
       st.file = null;
-      $('#batchFileText').textContent = 'Arrastra aquí un PDF o un ZIP con imágenes en vertical, o pulsa para elegirlo';
+      $('#batchFileText').textContent = t_('batch.drop');
       $('#batchDrop').classList.remove('filled');
-      alert(`No se ha podido abrir "${file.name}": ${e.message}`);
+      alert(t_('batch.cantOpen', { name: file.name, msg: e.message }));
     } finally {
       $('#batchDrop').classList.remove('loading');
       updateSummary();
@@ -78,11 +83,11 @@ window.FZ = window.FZ || {};
       status.textContent = '';
       showResults();
     } catch (e) {
-      if (e.message === 'cancelado') status.textContent = 'Cancelado.';
+      if (e.message === 'cancelado') status.textContent = t_('batch.cancelled');
       else {
         console.error(e);
         status.textContent = '';
-        alert('Algo ha fallado al crear los fanzines: ' + e.message);
+        alert(t_('batch.failed') + e.message);
       }
     } finally {
       st.running = false;
@@ -98,16 +103,16 @@ window.FZ = window.FZ || {};
     out.hidden = false;
     const results = st.results;
     const base = `fanzinesque-${mode() === 'pegable' ? 'pegables' : 'anillables'}-${FZ.ui.stamp()}`;
-    const unidad = st.source.kind === 'pdf' ? 'págs.' : 'imgs.';
+    const capKey = st.source.kind === 'pdf' ? 'batch.caption.pdf' : 'batch.caption.zip';
 
     const h = document.createElement('h2');
-    h.textContent = results.length === 1 ? '1 fanzine creado' : `${results.length} fanzines creados`;
+    h.textContent = t_(results.length === 1 ? 'batch.done.one' : 'batch.done.many', { n: results.length });
     out.appendChild(h);
 
     if (results.length > 1) {
       const top = document.createElement('div');
       top.className = 'actions';
-      top.appendChild(FZ.ui.button(`Descargar todos (ZIP con ${results.length} PNG)`, async () => {
+      top.appendChild(FZ.ui.button(t_('batch.zipAll', { n: results.length }), async () => {
         FZ.exporter.download(await FZ.batch.zipResults(results, base), `${base}.zip`);
       }, 'primary'));
       out.appendChild(top);
@@ -118,23 +123,21 @@ window.FZ = window.FZ || {};
     for (const r of results) {
       const fig = document.createElement('figure');
       const cap = document.createElement('figcaption');
-      cap.textContent = `Fanzine ${r.number} · ${unidad} ${r.from + 1}–${r.to + 1}`;
+      cap.textContent = t_(capKey, { n: r.number, a: r.from + 1, b: r.to + 1 });
       const img = document.createElement('img');
       img.className = 'sheet';
       img.src = r.preview;
       img.alt = `Fanzine ${r.number}`;
       const name = `${base}-${String(r.number).padStart(2, '0')}.png`;
-      fig.append(cap, img, FZ.ui.button('Descargar PNG (300 ppp)', () => FZ.exporter.download(r.png, name)));
+      fig.append(cap, img, FZ.ui.button(t_('download.png'), () => FZ.exporter.download(r.png, name)));
       grid.appendChild(fig);
     }
     out.appendChild(grid);
 
     const tip = document.createElement('p');
     tip.className = 'tip';
-    tip.innerHTML = mode() === 'pegable' && results.length > 1
-      ? 'Imprime cada PNG en A4 apaisado, al 100&nbsp;% y a 300&nbsp;ppp, y dobla cada fanzine como siempre. Después pega la última página de cada fanzine con la primera del siguiente: las dos llevan el mismo número.'
-      : 'Imprime cada PNG en A4 apaisado, al 100&nbsp;% y a 300&nbsp;ppp, dobla cada fanzine como siempre y únelos con anillas o espiral.';
-    tip.innerHTML += ` Mira las <a href="${$('#batchInstr').href}" target="_blank" rel="noopener">instrucciones</a> y cómo se dobla <a href="assets/instr-8p.svg" target="_blank" rel="noopener">cada fanzine de 8 páginas</a>.`;
+    tip.innerHTML = t_(mode() === 'pegable' && results.length > 1 ? 'batch.tip.glue' : 'batch.tip.ring') +
+      t_('batch.tip.more', { href: $('#batchInstr').getAttribute('href') });
     out.appendChild(tip);
     out.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
@@ -186,5 +189,12 @@ window.FZ = window.FZ || {};
     if (st.results) showResults();
   }
 
-  FZ.batchUI = { init, show, setFile, state: st };
+  /** Tras cambiar de idioma: los PNG ya creados llevan las marcas en el idioma anterior. */
+  function refreshLang() {
+    st.results = null;
+    if (st.file && st.source) $('#batchFileText').textContent = st.file.name;
+    updateSummary();
+  }
+
+  FZ.batchUI = { init, show, setFile, refreshLang, state: st };
 })();

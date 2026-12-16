@@ -11,6 +11,7 @@
  *   lines:  [x1, y1, x2, y2]        -> marcas de corte y doblado (discontinuas).
  *
  * Para añadir un formato nuevo basta con añadir una entrada a FZ.TEMPLATES.
+ * Los textos visibles son getters que leen el idioma actual (js/i18n.js).
  */
 window.FZ = window.FZ || {};
 
@@ -96,8 +97,8 @@ window.FZ = window.FZ || {};
   FZ.TEMPLATES = {
     '8p': {
       id: '8p',
-      name: '8 páginas',
-      description: 'Fanzine de 8 páginas en un solo A4',
+      get name() { return FZ.t('fmt.8p.name'); },
+      get description() { return FZ.t('fmt.8p.desc'); },
       icon: 'assets/f8p.png',
       instructions: 'assets/instr-8p.svg',
       pages: 8,
@@ -116,8 +117,8 @@ window.FZ = window.FZ || {};
 
     '16p': {
       id: '16p',
-      name: '16 páginas',
-      description: 'Fanzine de 16 páginas en un solo A4',
+      get name() { return FZ.t('fmt.16p.name'); },
+      get description() { return FZ.t('fmt.16p.desc'); },
       icon: 'assets/f16p.png',
       instructions: 'assets/instr-16p.svg',
       pages: 16,
@@ -139,20 +140,20 @@ window.FZ = window.FZ || {};
 
     '14p': {
       id: '14p',
-      name: '14 páginas apaisadas',
-      description: 'Dos minifanzines apaisados de 7 páginas que se pegan entre sí',
+      get name() { return FZ.t('fmt.14p.name'); },
+      get description() { return FZ.t('fmt.14p.desc'); },
       icon: 'assets/f14p.png',
       instructions: 'assets/instr-14p.svg',
-      tip: 'Imprime en A4 apaisado, al 100&nbsp;% y a 300&nbsp;ppp (sin «ajustar a la página»). ' +
-        'Corta primero por la <b>línea central gruesa</b>: salen dos tiras. Dobla y corta cada tira como un fanzine de 8 páginas ' +
-        'y pega la página rayada del primero con la página rayada del segundo.',
+      get tip() { return FZ.t('fmt.14p.tip'); },
       pages: 14,
-      labels: { 1: 'portada', 7: 'fin del 1º', 8: 'inicio del 2º', 14: 'contraportada' },
+      get labels() {
+        return { 1: FZ.t('page.cover'), 7: FZ.t('page.end1'), 8: FZ.t('page.start2'), 14: FZ.t('page.back') };
+      },
       // Páginas apaisadas: cada celda es una página de 877 x 620 sin girar 90°.
       pageW: 877, pageH: 620,
-      gluePages: {
-        G1: ['PEGAR AQUÍ', 'con la portada rayada', 'del 2º minifanzine'],
-        G2: ['PEGAR AQUÍ', 'con la contraportada rayada', 'del 1º minifanzine']
+      // Textos impresos en las páginas rayadas de pegado (en el idioma elegido).
+      get gluePages() {
+        return { G1: FZ.t('print.g14.1'), G2: FZ.t('print.g14.2') };
       },
       sheets: [{
         label: '',
@@ -172,15 +173,16 @@ window.FZ = window.FZ || {};
 
     '8x2p': {
       id: '8x2p',
-      name: '8 páginas a doble cara',
-      description: 'Fanzine de 16 páginas: 8 por cada cara de un A4',
+      get name() { return FZ.t('fmt.8x2p.name'); },
+      get description() { return FZ.t('fmt.8x2p.desc'); },
       icon: 'assets/f8x2p.png',
       instructions: 'assets/instr-8x2p.svg',
       pages: 16,
       pageW: 877, pageH: 1240,
       sheets: [
         {
-          label: 'Cara A',
+          id: 'a',
+          get label() { return FZ.t('sideA'); },
           cellW: 877, cellH: 1240,
           cells: [
             [0, 0, 1, 180], [877, 0, 16, 180], [1754, 0, 13, 180], [2631, 0, 12, 180],
@@ -189,7 +191,8 @@ window.FZ = window.FZ || {};
           lines: LINES_8
         },
         {
-          label: 'Cara B',
+          id: 'b',
+          get label() { return FZ.t('sideB'); },
           cellW: 877, cellH: 1240,
           cells: [
             [0, 0, 11, 180], [877, 0, 14, 180], [1754, 0, 15, 180], [2631, 0, 2, 180],

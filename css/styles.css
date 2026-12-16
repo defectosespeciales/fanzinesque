@@ -10,7 +10,16 @@ body.no-scroll { overflow: hidden; }
 a { color: #111; }
 
 /* Cabecera ---------------------------------------------------------------- */
-.top { max-width: 1400px; margin: 0 auto; padding: 16px 0 4px; }
+.top { max-width: 1400px; margin: 0 auto; padding: 16px 0 4px; position: relative; }
+.lang { position: absolute; top: 16px; right: 0; display: flex; border: 2px solid #000; border-radius: 6px; overflow: hidden; }
+.lang button {
+  background: #fff; border: 0; padding: 4px 10px; font: inherit; font-size: 14px; font-weight: bold;
+  color: #555; cursor: pointer;
+}
+.lang button + button { border-left: 2px solid #000; }
+.lang button[aria-pressed="true"] { background: #000; color: #fff; cursor: default; }
+.lang button:not([aria-pressed="true"]):hover { background: #eee; }
+@media (max-width: 600px) { .logo { max-width: calc(100% - 100px); } }
 .logo { display: block; max-width: min(420px, 90%); height: auto; }
 .claim { margin: 6px 0 0; font-size: 14px; color: #555; }
 

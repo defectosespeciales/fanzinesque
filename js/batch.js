@@ -26,7 +26,7 @@ window.FZ = window.FZ || {};
         const s = document.createElement('script');
         s.src = src;
         s.onload = resolve;
-        s.onerror = () => reject(new Error('No se pudo cargar el lector de PDF'));
+        s.onerror = () => reject(new Error(FZ.t('err.pdfReader')));
         document.head.appendChild(s);
       });
     } else {
@@ -37,7 +37,7 @@ window.FZ = window.FZ || {};
   }
 
   async function openPdf(file) {
-    if (typeof pdfjsLib === 'undefined') throw new Error('No se pudo cargar el lector de PDF');
+    if (typeof pdfjsLib === 'undefined') throw new Error(FZ.t('err.pdfReader'));
     await ensurePdfWorker();
     const data = new Uint8Array(await file.arrayBuffer());
     const doc = await pdfjsLib.getDocument({ data, isEvalSupported: false, disableFontFace: false }).promise;
@@ -74,11 +74,11 @@ window.FZ = window.FZ || {};
   const MIME = { jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp', gif: 'image/gif', avif: 'image/avif', bmp: 'image/bmp' };
 
   async function openZip(file) {
-    if (typeof fflate === 'undefined') throw new Error('No se pudo cargar el lector de ZIP');
+    if (typeof fflate === 'undefined') throw new Error(FZ.t('err.zipReader'));
     const files = await unzipAsync(new Uint8Array(await file.arrayBuffer()));
     const collator = new Intl.Collator('es', { numeric: true, sensitivity: 'base' });
     const names = Object.keys(files).sort(collator.compare);
-    if (!names.length) throw new Error('El ZIP no contiene imágenes JPG, PNG o WebP.');
+    if (!names.length) throw new Error(FZ.t('err.zipEmpty'));
     return {
       kind: 'zip',
       name: file.name,
@@ -97,7 +97,7 @@ window.FZ = window.FZ || {};
   function openSource(file) {
     if (/\.pdf$/i.test(file.name) || file.type === 'application/pdf') return openPdf(file);
     if (/\.zip$/i.test(file.name) || /zip/.test(file.type)) return openZip(file);
-    return Promise.reject(new Error('Sube un archivo PDF o ZIP.'));
+    return Promise.reject(new Error(FZ.t('err.type')));
   }
 
   // ---------------------------------------------------------------------------
@@ -183,7 +183,7 @@ window.FZ = window.FZ || {};
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.font = 'bold 64px "Courier New", Courier, monospace';
-    ctx.fillText('PEGAR AQUÍ', cx, cy - r - 110);
+    ctx.fillText(FZ.t('print.glue'), cx, cy - r - 110);
 
     ctx.beginPath();
     ctx.arc(cx, cy, r, 0, Math.PI * 2);
@@ -195,9 +195,7 @@ window.FZ = window.FZ || {};
     ctx.fillText(String(entry.number), cx, cy + r * 0.05);
 
     ctx.font = '40px "Courier New", Courier, monospace';
-    const lines = entry.side === 'next'
-      ? ['con la primera página', `del fanzine ${entry.toZine}`]
-      : ['con la última página', `del fanzine ${entry.toZine}`];
+    const lines = FZ.t(entry.side === 'next' ? 'print.glueNext' : 'print.gluePrev', { n: entry.toZine });
     lines.forEach((t, i) => ctx.fillText(t, cx, cy + r + 90 + i * 52));
     return c;
   }
@@ -221,7 +219,7 @@ window.FZ = window.FZ || {};
       for (const entry of z.pages) {
         if (isCancelled && isCancelled()) throw new Error('cancelado');
         if (entry.type === 'content') {
-          onProgress(done, source.count, `Fanzine ${k + 1} de ${zines.length}: página ${entry.index + 1} de ${source.count}`);
+          onProgress(done, source.count, FZ.t('batch.progress.page', { k: k + 1, n: zines.length, p: entry.index + 1, total: source.count }));
           const src = await source.getPage(entry.index, t.pageW, t.pageH);
           pages.push(FZ.render.renderPage(src, 'recorte', t.pageW, t.pageH));
           src.width = src.height = 0; // liberar memoria
@@ -232,7 +230,7 @@ window.FZ = window.FZ || {};
           pages.push(FZ.render.renderPage(null, 'recorte', t.pageW, t.pageH));
         }
       }
-      onProgress(done, source.count, `Fanzine ${k + 1} de ${zines.length}: guardando PNG…`);
+      onProgress(done, source.count, FZ.t('batch.progress.saving', { k: k + 1, n: zines.length }));
       const sheet = FZ.render.renderSheet(t.sheets[0], pages);
       const png = await FZ.exporter.sheetToPng(sheet);
       const prev = FZ.render.makeCanvas(700, Math.round((700 * sheet.height) / sheet.width));
@@ -249,7 +247,7 @@ window.FZ = window.FZ || {};
       // Ceder el hilo para que la interfaz respire.
       await new Promise((r) => setTimeout(r, 0));
     }
-    onProgress(source.count, source.count, 'Listo');
+    onProgress(source.count, source.count, FZ.t('batch.progress.done'));
     return results;
   }
 

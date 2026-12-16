@@ -1,38 +1,39 @@
 <!DOCTYPE html>
-<!-- SPDX-License-Identifier: GPL-3.0-or-later — Fanzinesque © 2026 DFX (defectosespeciales.com). Logos y gráficos: CC BY-NC 4.0 -->
-<html lang="es">
+<!-- SPDX-License-Identifier: GPL-3.0-or-later — Fanzinesque © 2026 DFX (defectosespeciales.com). Logos and graphics: CC BY-NC 4.0 -->
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="generator" content="DFX">
-  <meta name="description" content="Herramienta gratuita para crear fanzines de 8, 14 y 16 páginas en un solo A4, o convertir un PDF entero en varios fanzines. Funciona en tu navegador: tus imágenes no se suben a ningún sitio. Descarga en PNG a 300 ppp, lista para imprimir.">
+  <meta name="description" content="Free tool to make 8, 14 and 16-page zines on a single A4 sheet, or turn a whole PDF into several zines. It runs in your browser: your images are never uploaded anywhere. Download a print-ready 300 dpi PNG.">
   <meta name="author" content="DFX · defectosespeciales.com">
   <meta name="theme-color" content="#ffffff">
   <link rel="canonical" href="https://defectosespeciales.github.io/fanzinesque/">
-  <title>Fanzinesque · Crea tu fanzine en un solo folio A4</title>
+  <title>Fanzinesque · Make your zine on a single A4 sheet</title>
 
   <!-- Open Graph (Facebook, WhatsApp, LinkedIn, Telegram, Mastodon…) -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Fanzinesque">
-  <meta property="og:locale" content="es_ES">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="es_ES">
   <meta property="og:url" content="https://defectosespeciales.github.io/fanzinesque/">
-  <meta property="og:title" content="Fanzinesque · Crea tu fanzine en un solo folio A4">
-  <meta property="og:description" content="Crea fanzines de 8, 14 y 16 páginas en un solo A4 o convierte un PDF en varios fanzines. Gratis, en tu navegador y sin subir nada.">
+  <meta property="og:title" content="Fanzinesque · Make your zine on a single A4 sheet">
+  <meta property="og:description" content="Make 8, 14 and 16-page zines on a single A4 sheet, or turn a PDF into several zines. Free, in your browser, nothing uploaded.">
   <meta property="og:image" content="https://defectosespeciales.github.io/fanzinesque/assets/og-image.png">
   <meta property="og:image:secure_url" content="https://defectosespeciales.github.io/fanzinesque/assets/og-image.png">
   <meta property="og:image:type" content="image/png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Logotipo de Fanzinesque">
+  <meta property="og:image:alt" content="Fanzinesque logo">
 
   <!-- X / Twitter, Bluesky -->
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Fanzinesque · Crea tu fanzine en un solo folio A4">
-  <meta name="twitter:description" content="Crea fanzines de 8, 14 y 16 páginas en un solo A4 o convierte un PDF en varios fanzines. Gratis, en tu navegador y sin subir nada.">
+  <meta name="twitter:title" content="Fanzinesque · Make your zine on a single A4 sheet">
+  <meta name="twitter:description" content="Make 8, 14 and 16-page zines on a single A4 sheet, or turn a PDF into several zines. Free, in your browser, nothing uploaded.">
   <meta name="twitter:image" content="https://defectosespeciales.github.io/fanzinesque/assets/og-image.png">
-  <meta name="twitter:image:alt" content="Logotipo de Fanzinesque">
+  <meta name="twitter:image:alt" content="Fanzinesque logo">
 
-  <!-- Datos estructurados para buscadores -->
+  <!-- Structured data for search engines -->
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -40,10 +41,10 @@
     "name": "Fanzinesque",
     "url": "https://defectosespeciales.github.io/fanzinesque/",
     "image": "https://defectosespeciales.github.io/fanzinesque/assets/og-image.png",
-    "description": "Herramienta gratuita para crear fanzines de 8, 14 y 16 páginas en un solo A4, o convertir un PDF entero en varios fanzines. Funciona en tu navegador: tus imágenes no se suben a ningún sitio. Descarga en PNG a 300 ppp, lista para imprimir.",
+    "description": "Free tool to make 8, 14 and 16-page zines on a single A4 sheet, or turn a whole PDF into several zines. It runs in your browser: your images are never uploaded anywhere. Download a print-ready 300 dpi PNG.",
     "applicationCategory": "DesignApplication",
-    "operatingSystem": "Cualquiera (navegador web)",
-    "inLanguage": "es",
+    "operatingSystem": "Any (web browser)",
+    "inLanguage": ["en", "es"],
     "isAccessibleForFree": true,
     "offers": { "@type": "Offer", "price": "0", "priceCurrency": "EUR" },
     "license": "https://www.gnu.org/licenses/gpl-3.0.html",
@@ -55,56 +56,60 @@
 </head>
 <body>
   <header class="top">
+    <div class="lang" role="group" data-i18n-attr="aria-label:lang.label">
+      <button type="button" data-lang="en" lang="en">EN</button>
+      <button type="button" data-lang="es" lang="es">ES</button>
+    </div>
     <img class="logo" src="assets/fanzinesque.png" alt="Fanzinesque">
-    <p class="claim">Crea tu fanzine en un solo A4. Tus archivos no salen de tu ordenador.</p>
+    <p class="claim" data-i18n="claim">Make your zine on a single A4 sheet. Your files never leave your computer.</p>
   </header>
 
-  <nav id="formats" class="formats" aria-label="Formato del fanzine"></nav>
+  <nav id="formats" class="formats" data-i18n-attr="aria-label:nav.formats"></nav>
 
   <main class="layout">
-    <section id="manual" class="editor" aria-label="Páginas del fanzine">
+    <section id="manual" class="editor" data-i18n-attr="aria-label:pages.aria">
       <div class="toolbar">
         <span id="counter" class="counter"></span>
-        <button type="button" id="varias" class="link">+ Añadir varias imágenes</button>
-        <button type="button" id="reset" class="link danger">Resetear todo</button>
+        <button type="button" id="varias" class="link" data-i18n="addMany">+ Add several images</button>
+        <button type="button" id="reset" class="link danger" data-i18n="reset">Reset all</button>
       </div>
 
       <div id="pages" class="pages"></div>
 
-      <p class="hint">Arrastra una imagen sobre otra para intercambiarlas. Formatos: JPG, PNG, WebP (y HEIC en Safari).</p>
+      <p class="hint" data-i18n="hint.swap">Drag one image onto another to swap them. Formats: JPG, PNG, WebP (and HEIC on Safari).</p>
 
       <fieldset class="modes">
-        <legend>Modo de ajuste por defecto</legend>
-        <label><input type="radio" name="modo-ajuste" value="recorte" checked> Ajustar a los bordes y centrar</label>
-        <label><input type="radio" name="modo-ajuste" value="ajustar-alto"> Ajustar al alto</label>
-        <label><input type="radio" name="modo-ajuste" value="ajustar-ancho"> Ajustar al ancho</label>
-        <button type="button" id="aplicar" class="link">Aplicar a todas las páginas</button>
+        <legend data-i18n="modes.legend">Default fit mode</legend>
+        <label><input type="radio" name="modo-ajuste" value="recorte" checked> <span data-i18n="modes.recorte">Fill to the edges and centre</span></label>
+        <label><input type="radio" name="modo-ajuste" value="ajustar-alto"> <span data-i18n="modes.alto">Fit to height</span></label>
+        <label><input type="radio" name="modo-ajuste" value="ajustar-ancho"> <span data-i18n="modes.ancho">Fit to width</span></label>
+        <button type="button" id="aplicar" class="link" data-i18n="modes.apply">Apply to all pages</button>
       </fieldset>
 
       <div class="create">
-        <button type="button" id="crear" class="btn big">CREAR ZINE</button>
-        <a id="instrucciones" class="link" target="_blank" rel="noopener">Instrucciones de doblado y montaje</a>
+        <button type="button" id="crear" class="btn big" data-i18n="create">MAKE ZINE</button>
+        <a id="instrucciones" class="link" data-i18n="instructions" target="_blank" rel="noopener">Folding and assembly instructions</a>
       </div>
     </section>
 
-    <section id="batch" class="editor" aria-label="Crear fanzines desde un PDF o un ZIP" hidden>
+    <section id="batch" class="editor" data-i18n-attr="aria-label:batch.aria" hidden>
       <div id="batchDrop" class="bigdrop" tabindex="0" role="button">
-        <span id="batchFileText">Arrastra aquí un PDF o un ZIP con imágenes en vertical, o pulsa para elegirlo</span>
+        <span id="batchFileText" data-i18n="batch.drop">Drop a PDF or a ZIP of portrait images here, or tap to choose one</span>
       </div>
-      <p class="hint">Cada página del PDF (o cada imagen del ZIP, por orden de nombre) será una página del fanzine, recortada al centro a proporción A4 (1:1,414). Se generan fanzines de 8 páginas.</p>
+      <p class="hint" data-i18n="batch.hint">Each PDF page (or each image in the ZIP, in name order) becomes one zine page, centre-cropped to A4 proportions (1:1.414). 8-page zines are made.</p>
 
       <fieldset class="modes">
-        <legend>Encuadernación</legend>
-        <label><input type="radio" name="encuadernacion" value="anillable" checked> <b>Anillables</b>: fanzines de 8 páginas independientes, para unir con anillas o espiral.</label>
-        <label><input type="radio" name="encuadernacion" value="pegable"> <b>Pegables</b>: la última página de cada fanzine se pega con la primera del siguiente (7 + 6 + … + 7 páginas de contenido). Las páginas de pegado van numeradas.</label>
+        <legend data-i18n="batch.legend">Binding</legend>
+        <label><input type="radio" name="encuadernacion" value="anillable" checked> <span data-i18n-html="batch.ring"><b>Ring-bound</b>: separate 8-page zines, to join with rings or a spiral.</span></label>
+        <label><input type="radio" name="encuadernacion" value="pegable"> <span data-i18n-html="batch.glue"><b>Glued</b>: the last page of each zine is glued to the first page of the next one (7 + 6 + … + 7 content pages). Glue pages are numbered.</span></label>
       </fieldset>
 
       <p id="batchSummary" class="summary" aria-live="polite"></p>
 
       <div class="create">
-        <button type="button" id="batchCrear" class="btn big" disabled>CREAR FANZINES</button>
-        <button type="button" id="batchCancel" class="link danger" hidden>Cancelar</button>
-        <a id="batchInstr" class="link" href="assets/instr-anillables.svg" target="_blank" rel="noopener">Instrucciones de doblado y montaje</a>
+        <button type="button" id="batchCrear" class="btn big" disabled data-i18n="batch.create">MAKE ZINES</button>
+        <button type="button" id="batchCancel" class="link danger" hidden data-i18n="batch.cancel">Cancel</button>
+        <a id="batchInstr" class="link" href="assets/instr-anillables.svg" target="_blank" rel="noopener" data-i18n="instructions">Folding and assembly instructions</a>
       </div>
       <progress id="batchProgress" class="progress" hidden></progress>
       <p id="batchStatus" class="status" aria-live="polite"></p>
@@ -113,10 +118,11 @@
     <section id="result" class="result" hidden aria-live="polite"></section>
   </main>
 
-  <footer class="foot">Fanzinesque V.2 · <a href="https://www.defectosespeciales.com" target="_blank" rel="noopener">DFX</a> · Código <a href="https://github.com/defectosespeciales/fanzinesque" target="_blank" rel="noopener">GPL-3.0</a> · Gráficos CC BY-NC 4.0</footer>
+  <footer class="foot">Fanzinesque V.2 · <a href="https://www.defectosespeciales.com" target="_blank" rel="noopener">DFX</a> · <span data-i18n="foot.code">Code</span> <a href="https://github.com/defectosespeciales/fanzinesque" target="_blank" rel="noopener">GPL-3.0</a> · <span data-i18n="foot.graphics">Graphics</span> CC BY-NC 4.0</footer>
 
   <script src="vendor/pdf.min.js"></script>
   <script src="vendor/fflate.min.js"></script>
+  <script src="js/i18n.js"></script>
   <script src="js/templates.js"></script>
   <script src="js/render.js"></script>
   <script src="js/export.js"></script>

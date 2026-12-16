@@ -74,7 +74,7 @@ window.FZ = window.FZ || {};
     const bmp = await decodeFile(file);
     const w = bmp.width;
     const h = bmp.height;
-    if (!w || !h) throw new Error('Imagen vacía');
+    if (!w || !h) throw new Error(FZ.t('err.emptyImage'));
     const cover = Math.max(MAX_PAGE_W / w, MAX_PAGE_H / h);
     const scale = Math.min(1, cover);
     const out = makeCanvas(w * scale, h * scale);
@@ -176,7 +176,7 @@ window.FZ = window.FZ || {};
       ctx.font = 'bold 44px "Segoe UI Symbol", "Apple Symbols", "DejaVu Sans", sans-serif';
       ctx.textBaseline = 'middle';
       ctx.textAlign = 'left';
-      const label = '✂ CORTAR';
+      const label = FZ.t('print.cut');
       const w = ctx.measureText(label).width;
       ctx.save();
       ctx.fillStyle = '#ffffff';
@@ -231,7 +231,7 @@ window.FZ = window.FZ || {};
   /**
    * Genera el zine completo.
    * slots: array (índice 0 = página 1) de { image: canvas|null, mode: string }.
-   * Devuelve { pages: [null, canvas1, ...], sheets: [{label, canvas}] }.
+   * Devuelve { pages: [null, canvas1, ...], sheets: [{id, label, canvas}] }.
    */
   function buildZine(template, slots) {
     const pages = [null];
@@ -244,6 +244,7 @@ window.FZ = window.FZ || {};
       pages[key] = renderHatchedGluePage(template.pageW, template.pageH, lines);
     }
     const sheets = template.sheets.map((sheet) => ({
+      id: sheet.id || '',
       label: sheet.label,
       canvas: renderSheet(sheet, pages)
     }));

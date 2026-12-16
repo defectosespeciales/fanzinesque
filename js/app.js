@@ -8,11 +8,8 @@ window.FZ = window.FZ || {};
 
 (function () {
   const MAX_SLOTS = 16;
-  const MODES = [
-    ['recorte', 'Recortar y centrar'],
-    ['ajustar-alto', 'Ajustar al alto'],
-    ['ajustar-ancho', 'Ajustar al ancho']
-  ];
+  const MODES = ['recorte', 'ajustar-alto', 'ajustar-ancho'];
+  const t_ = (key, params) => FZ.t(key, params);
 
   const state = {
     templateId: '8p',
@@ -51,8 +48,8 @@ window.FZ = window.FZ || {};
     const isBatch = state.templateId === 'batch';
     batchBtn.className = 'format' + (isBatch ? ' active' : '');
     batchBtn.setAttribute('aria-pressed', isBatch);
-    batchBtn.innerHTML = '<img src="assets/flibropdf.png" alt=""><span>Desde PDF o ZIP</span>';
-    batchBtn.title = 'Convierte un PDF A4 o un ZIP de imágenes en varios fanzines de 8 páginas';
+    batchBtn.innerHTML = `<img src="assets/flibropdf.png" alt=""><span>${t_('fmt.batch.name')}</span>`;
+    batchBtn.title = t_('fmt.batch.desc');
     batchBtn.addEventListener('click', () => {
       if (state.templateId === 'batch') return;
       state.templateId = 'batch';
@@ -72,10 +69,11 @@ window.FZ = window.FZ || {};
   // ---------------------------------------------------------------------------
   function pageLabel(i, total) {
     const custom = template().labels;
-    if (custom && custom[i]) return `Pág. ${i} · ${custom[i]}`;
-    if (i === 1) return 'Pág. 1 · portada';
-    if (i === total) return `Pág. ${i} · contraportada`;
-    return `Pág. ${i}`;
+    const page = t_('page', { n: i });
+    if (custom && custom[i]) return `${page} · ${custom[i]}`;
+    if (i === 1) return `${page} · ${t_('page.cover')}`;
+    if (i === total) return `${page} · ${t_('page.back')}`;
+    return page;
   }
 
   function renderGrid() {
@@ -94,7 +92,7 @@ window.FZ = window.FZ || {};
       zone.tabIndex = 0;
       zone.dataset.index = i;
       zone.setAttribute('role', 'button');
-      zone.setAttribute('aria-label', `Imagen para la página ${i + 1}`);
+      zone.setAttribute('aria-label', t_('page.aria', { n: i + 1 }));
       zone.draggable = !!slot.thumb;
 
       if (slot.thumb) {
@@ -107,7 +105,8 @@ window.FZ = window.FZ || {};
         const del = document.createElement('button');
         del.type = 'button';
         del.className = 'remove';
-        del.title = 'Quitar imagen';
+        del.title = t_('page.remove');
+        del.setAttribute('aria-label', t_('page.remove'));
         del.textContent = '×';
         del.addEventListener('click', (e) => {
           e.stopPropagation();
@@ -117,7 +116,7 @@ window.FZ = window.FZ || {};
       } else {
         const txt = document.createElement('span');
         txt.className = 'txt';
-        txt.textContent = slot.loading ? 'Cargando…' : `Arrastra o pulsa para añadir la imagen ${i + 1}`;
+        txt.textContent = slot.loading ? t_('page.loading') : t_('page.drop', { n: i + 1 });
         zone.appendChild(txt);
       }
 
@@ -160,11 +159,11 @@ window.FZ = window.FZ || {};
 
       const select = document.createElement('select');
       select.className = 'mode';
-      select.setAttribute('aria-label', `Ajuste de la página ${i + 1}`);
-      for (const [value, text] of MODES) {
+      select.setAttribute('aria-label', t_('page.mode.aria', { n: i + 1 }));
+      for (const value of MODES) {
         const o = document.createElement('option');
         o.value = value;
-        o.textContent = text;
+        o.textContent = t_('mode.' + value);
         o.selected = value === slot.mode;
         select.appendChild(o);
       }
@@ -184,7 +183,7 @@ window.FZ = window.FZ || {};
   function updateCounter() {
     const t = template();
     const filled = state.slots.slice(0, t.pages).filter((s) => s.image).length;
-    $('#counter').textContent = `${filled} de ${t.pages} imágenes`;
+    $('#counter').textContent = t_('counter', { a: filled, b: t.pages });
   }
 
   // ---------------------------------------------------------------------------
@@ -213,13 +212,13 @@ window.FZ = window.FZ || {};
   function addFiles(files, start, onlyEmpty) {
     const t = template();
     const images = files.filter((f) => !f.type || f.type.startsWith('image/') || /\.(heic|heif|avif)$/i.test(f.name));
-    if (images.length < files.length) alert('Algunos archivos no son imágenes y se han ignorado.');
+    if (images.length < files.length) alert(t_('alert.notImages'));
 
     let idx = start;
     for (const file of images) {
       if (onlyEmpty) while (idx < t.pages && state.slots[idx].image) idx++;
       if (idx >= t.pages) {
-        alert('No hay más huecos libres: algunas imágenes no se han añadido.');
+        alert(t_('alert.noSlots'));
         break;
       }
       loadIntoSlot(idx, file);
@@ -244,7 +243,7 @@ window.FZ = window.FZ || {};
       if (wasEmpty && !slot.custom) slot.mode = defaultMode();
     } catch (e) {
       console.error(e);
-      alert(`No se ha podido abrir "${file.name}". Prueba con JPG o PNG.`);
+      alert(t_('alert.cantOpen', { name: file.name }));
     } finally {
       slot.loading = false;
       renderGrid();
@@ -267,7 +266,7 @@ window.FZ = window.FZ || {};
   }
 
   function resetAll() {
-    if (!confirm('¿Quitar todas las imágenes?')) return;
+    if (!confirm(t_('confirm.reset'))) return;
     for (let i = 0; i < MAX_SLOTS; i++) {
       if (state.slots[i].thumb) URL.revokeObjectURL(state.slots[i].thumb);
       state.slots[i] = { file: null, image: null, thumb: null, mode: defaultMode(), loading: false };
@@ -303,19 +302,19 @@ window.FZ = window.FZ || {};
     const t = template();
     const slots = state.slots.slice(0, t.pages);
     if (slots.some((s) => s.loading)) {
-      alert('Espera a que terminen de cargar las imágenes.');
+      alert(t_('alert.wait'));
       return;
     }
     const missing = slots.filter((s) => !s.image).length;
     if (missing === t.pages) {
-      alert('Añade al menos una imagen.');
+      alert(t_('alert.addOne'));
       return;
     }
-    if (missing && !confirm(`Faltan ${missing} imágenes. Esas páginas quedarán en blanco. ¿Continuar?`)) return;
+    if (missing && !confirm(t_('confirm.missing', { n: missing }))) return;
 
     const btn = $('#crear');
     btn.disabled = true;
-    btn.textContent = 'CREANDO…';
+    btn.textContent = t_('creating');
     await new Promise((r) => requestAnimationFrame(() => setTimeout(r, 0)));
 
     try {
@@ -323,10 +322,10 @@ window.FZ = window.FZ || {};
       showResult();
     } catch (e) {
       console.error(e);
-      alert('Algo ha fallado al crear el zine: ' + e.message);
+      alert(t_('alert.failed') + e.message);
     } finally {
       btn.disabled = false;
-      btn.textContent = 'CREAR ZINE';
+      btn.textContent = t_('create');
     }
   }
 
@@ -338,7 +337,7 @@ window.FZ = window.FZ || {};
     out.hidden = false;
 
     const h = document.createElement('h2');
-    h.textContent = 'Previsualización del zine';
+    h.textContent = t_('result.title');
     out.appendChild(h);
 
     const base = `fanzinesque-${t.id}-${stamp()}`;
@@ -354,8 +353,8 @@ window.FZ = window.FZ || {};
       fig.appendChild(sheet.canvas);
       out.appendChild(fig);
 
-      const suffix = sheet.label ? '-' + sheet.label.toLowerCase().replace(/\s+/g, '') : '';
-      const b = button(`Descargar PNG${sheet.label ? ' ' + sheet.label : ''} (300 ppp)`, async () => {
+      const suffix = sheet.id ? '-' + sheet.id : '';
+      const b = button(sheet.label ? t_('download.pngSide', { side: sheet.label }) : t_('download.png'), async () => {
         FZ.exporter.download(await FZ.exporter.sheetToPng(sheet.canvas), `${base}${suffix}.png`);
       });
       fig.appendChild(b);
@@ -363,11 +362,9 @@ window.FZ = window.FZ || {};
 
     const tip = document.createElement('p');
     tip.className = 'tip';
-    tip.innerHTML = t.tip ? `${t.tip} Mira las <a href="${t.instructions}" target="_blank" rel="noopener">instrucciones de doblado y montaje</a>.` :
-      (sheets.length > 1
-        ? 'Imprime la <b>cara A</b> por un lado y la <b>cara B</b> por el otro de la misma hoja A4 (doble cara, volteo por el borde largo), al 100&nbsp;% y a 300&nbsp;ppp. '
-        : 'Imprime en A4 apaisado, al 100&nbsp;% y a 300&nbsp;ppp (sin «ajustar a la página»). ') +
-      `Luego sigue las <a href="${t.instructions}" target="_blank" rel="noopener">instrucciones de doblado y montaje</a>.`;
+    const href = t.instructions;
+    tip.innerHTML = t.tip ? `${t.tip} ${t_('tip.see', { href })}` :
+      t_(sheets.length > 1 ? 'tip.duplex' : 'tip.single') + t_('tip.follow', { href });
     out.appendChild(tip);
 
     out.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -384,7 +381,7 @@ window.FZ = window.FZ || {};
         await onClick();
       } catch (e) {
         console.error(e);
-        alert('No se ha podido completar: ' + e.message);
+        alert(t_('alert.cantDo') + e.message);
       } finally {
         b.disabled = false;
       }
@@ -397,6 +394,17 @@ window.FZ = window.FZ || {};
   // ---------------------------------------------------------------------------
   document.addEventListener('DOMContentLoaded', () => {
     document.body.appendChild(fileInput);
+    FZ.i18n.applyDom();
+    document.querySelectorAll('[data-lang]').forEach((b) =>
+      b.addEventListener('click', () => FZ.i18n.setLang(b.dataset.lang)));
+    // Al cambiar de idioma se rehace la interfaz y se borran los resultados,
+    // porque las marcas impresas (CORTAR, PEGAR AQUÍ…) van en el idioma elegido.
+    FZ.i18n.onChange(() => {
+      clearResult();
+      FZ.batchUI.refreshLang();
+      renderFormats();
+      if (state.templateId !== 'batch') renderGrid();
+    });
     renderFormats();
     renderGrid();
 
