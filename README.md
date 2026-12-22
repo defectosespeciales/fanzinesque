@@ -33,11 +33,7 @@ Upload a **PDF** (any size, meant for A4) or a **ZIP of portrait images**. ZIP i
 Download one PNG per zine, or **all of them in a ZIP**.
 
 ### License
-Author: DFX  
-All rights reserved.
-
-- The third-party libraries in `vendor/` keep their own licenses: pdf.js is Apache-2.0 and fflate is MIT, with their texts next to each one.
-- The zines people make with the tool belong to them.
+Copyright (c) 2026 DFX
 
 
 ## Español
@@ -71,8 +67,4 @@ Se sube un **PDF** (cualquier tamaño, pensado para A4) o un **ZIP de imágenes 
 Descarga: un PNG por fanzine, o **todos en un ZIP**.
 
 ### Licencia
-Autor: DFX  
-Todos los derechos reservados.
-
-- Las librerías de terceros de `vendor/` conservan sus propias licencias: pdf.js va bajo Apache-2.0 y fflate bajo MIT, con sus textos junto a cada una.
-- Los fanzines que crea cada persona con la herramienta son suyos.
+Copyright (c) 2026 DFX

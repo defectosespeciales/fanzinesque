@@ -1,6 +1,5 @@
 /* Fanzinesque
- * Autor: DFX
- * Todos los derechos reservados.
+ * Copyright (c) 2026 DFX
  */
 /*
  * Interfaz de Fanzinesque (versión JavaScript, sin servidor).
