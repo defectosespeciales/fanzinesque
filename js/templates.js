@@ -1,6 +1,5 @@
 /* Fanzinesque
- * Autor: DFX
- * Todos los derechos reservados.
+ * Copyright (c) 2026 DFX
  */
 /*
  * Plantillas de imposición de Fanzinesque.

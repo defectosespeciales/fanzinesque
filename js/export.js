@@ -1,6 +1,5 @@
 /* Fanzinesque
- * Autor: DFX
- * Todos los derechos reservados.
+ * Copyright (c) 2026 DFX
  */
 /*
  * Exportación: PNG a 300 ppp (sin librerías externas).

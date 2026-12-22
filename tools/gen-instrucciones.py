@@ -1,4 +1,4 @@
-# Autor: DFX. Todos los derechos reservados.
+# Copyright (c) 2026 DFX
 # Uso: python3 tools/gen-instrucciones.py assets
 """Genera las instrucciones visuales de doblado (SVG, sin texto)."""
 import math, sys, os
