@@ -33,10 +33,11 @@ Upload a **PDF** (any size, meant for A4) or a **ZIP of portrait images**. ZIP i
 Download one PNG per zine, or **all of them in a ZIP**.
 
 ### License
-- **Code** (`index.html`, `css/`, `js/`): © 2026 DFX · defectosespeciales.com. Released under the **GNU GPL v3 or later** (`GPL-3.0-or-later`); full text in [`LICENSE`](LICENSE). You may use, study, modify and redistribute it, but any derived version you publish must also be GPL and include its source code.
-- **Logos and graphics** (`assets/`, `favicon.ico`): © 2026 DFX · defectosespeciales.com. Released under **Creative Commons Attribution-NonCommercial 4.0 International** (`CC BY-NC 4.0`); full text in [`assets/LICENSE-CC-BY-NC-4.0.txt`](assets/LICENSE-CC-BY-NC-4.0.txt). You may share and adapt them with credit, but not for commercial purposes.
-- **Third-party libraries** (`vendor/`): keep their own licenses. pdf.js is Apache-2.0 and fflate is MIT, with their texts next to each one.
-- The zines people make with the tool belong to them. These licenses do not apply to them.
+Author: DFX  
+All rights reserved.
+
+- The third-party libraries in `vendor/` keep their own licenses: pdf.js is Apache-2.0 and fflate is MIT, with their texts next to each one.
+- The zines people make with the tool belong to them.
 
 
 ## Español
@@ -70,8 +71,8 @@ Se sube un **PDF** (cualquier tamaño, pensado para A4) o un **ZIP de imágenes 
 Descarga: un PNG por fanzine, o **todos en un ZIP**.
 
 ### Licencia
-- **Código** (`index.html`, `css/`, `js/`): © 2026 DFX · defectosespeciales.com. Se distribuye bajo **GNU GPL v3 o posterior** (`GPL-3.0-or-later`), con el texto completo en [`LICENSE`](LICENSE). Puedes usarlo, estudiarlo, modificarlo y redistribuirlo, pero cualquier versión derivada que publiques tiene que llevar también la GPL y su código fuente.
-- **Logos y gráficos** (`assets/`, `favicon.ico`): © 2026 DFX · defectosespeciales.com. Se distribuyen bajo **Creative Commons Atribución-NoComercial 4.0 Internacional** (`CC BY-NC 4.0`), con el texto completo en [`assets/LICENSE-CC-BY-NC-4.0.txt`](assets/LICENSE-CC-BY-NC-4.0.txt). Puedes compartirlos y adaptarlos citando la autoría, pero no con fines comerciales.
-- **Librerías de terceros** (`vendor/`): conservan sus propias licencias. pdf.js va bajo Apache-2.0 y fflate bajo MIT, con sus textos junto a cada una.
-- Los fanzines que crea cada persona con la herramienta son suyos. Estas licencias no se aplican a ellos.
-  
+Autor: DFX  
+Todos los derechos reservados.
+
+- Las librerías de terceros de `vendor/` conservan sus propias licencias: pdf.js va bajo Apache-2.0 y fflate bajo MIT, con sus textos junto a cada una.
+- Los fanzines que crea cada persona con la herramienta son suyos.

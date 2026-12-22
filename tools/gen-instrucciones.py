@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-3.0-or-later
+# Autor: DFX. Todos los derechos reservados.
 # Uso: python3 tools/gen-instrucciones.py assets
 """Genera las instrucciones visuales de doblado (SVG, sin texto)."""
 import math, sys, os
