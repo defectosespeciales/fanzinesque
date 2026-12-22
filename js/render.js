@@ -1,5 +1,5 @@
 /* Fanzinesque
- * Copyright (c) 2026 DFX
+ * © DFX 2026
  */
 /*
  * Motor de imposición: sustituye a Imagick (pic.php) y a GD (flipbook.php).

@@ -1,5 +1,5 @@
 /* Fanzinesque
- * Copyright (c) 2026 DFX
+ * © DFX 2026
  */
 /*
  * Plantillas de imposición de Fanzinesque.

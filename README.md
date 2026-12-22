@@ -33,7 +33,7 @@ Upload a **PDF** (any size, meant for A4) or a **ZIP of portrait images**. ZIP i
 Download one PNG per zine, or **all of them in a ZIP**.
 
 ### License
-Copyright (c) 2026 DFX
+© DFX 2026
 
 
 ## Español
@@ -67,4 +67,4 @@ Se sube un **PDF** (cualquier tamaño, pensado para A4) o un **ZIP de imágenes 
 Descarga: un PNG por fanzine, o **todos en un ZIP**.
 
 ### Licencia
-Copyright (c) 2026 DFX
+© DFX 2026
