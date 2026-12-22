@@ -1,5 +1,6 @@
-/* SPDX-License-Identifier: GPL-3.0-or-later
- * Fanzinesque — © 2026 DFX (defectosespeciales.com)
+/* Fanzinesque
+ * Autor: DFX
+ * Todos los derechos reservados.
  */
 /*
  * Textos de la interfaz en inglés y español.
@@ -120,8 +121,8 @@ window.FZ = window.FZ || {};
       'print.g14.1': ['GLUE HERE', 'to the hatched cover', 'of mini zine 2'],
       'print.g14.2': ['GLUE HERE', 'to the hatched back cover', 'of mini zine 1'],
 
-      'foot.code': 'Code',
-      'foot.graphics': 'Graphics'
+      'foot.author': 'Author:',
+      'foot.rights': 'All rights reserved.'
     },
 
     es: {
@@ -233,8 +234,8 @@ window.FZ = window.FZ || {};
       'print.g14.1': ['PEGAR AQUÍ', 'con la portada rayada', 'del 2º minifanzine'],
       'print.g14.2': ['PEGAR AQUÍ', 'con la contraportada rayada', 'del 1º minifanzine'],
 
-      'foot.code': 'Código',
-      'foot.graphics': 'Gráficos'
+      'foot.author': 'Autor:',
+      'foot.rights': 'Todos los derechos reservados.'
     }
   };
 

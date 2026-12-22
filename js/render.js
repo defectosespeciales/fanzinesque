@@ -1,5 +1,6 @@
-/* SPDX-License-Identifier: GPL-3.0-or-later
- * Fanzinesque — © 2026 DFX (defectosespeciales.com)
+/* Fanzinesque
+ * Autor: DFX
+ * Todos los derechos reservados.
  */
 /*
  * Motor de imposición: sustituye a Imagick (pic.php) y a GD (flipbook.php).
