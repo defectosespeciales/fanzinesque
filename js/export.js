@@ -1,5 +1,5 @@
 /* Fanzinesque
- * Copyright (c) 2026 DFX
+ * © DFX 2026
  */
 /*
  * Exportación: PNG a 300 ppp (sin librerías externas).

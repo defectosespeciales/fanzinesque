@@ -1,5 +1,5 @@
 /* Fanzinesque
- * Copyright (c) 2026 DFX
+ * © DFX 2026
  */
 /*
  * Interfaz de Fanzinesque (versión JavaScript, sin servidor).

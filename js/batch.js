@@ -1,5 +1,5 @@
 /* Fanzinesque
- * Copyright (c) 2026 DFX
+ * © DFX 2026
  */
 /*
  * Modo "Desde PDF o ZIP": convierte un PDF A4 o un ZIP de imágenes verticales en
