@@ -324,7 +324,7 @@ window.FZ = window.FZ || {};
     await new Promise((r) => requestAnimationFrame(() => setTimeout(r, 0)));
 
     try {
-      state.result = FZ.render.buildZine(t, slots);
+      state.result = { ...FZ.render.buildZine(t, slots), slots };
       showResult();
     } catch (e) {
       console.error(e);
@@ -335,9 +335,22 @@ window.FZ = window.FZ || {};
     }
   }
 
+  /** Vuelve a componer la hoja al tamaño de "paper" y devuelve el PNG, sin dejar los lienzos en memoria. */
+  async function paperPng(t, slots, sheetIndex, paper) {
+    await new Promise((r) => requestAnimationFrame(() => setTimeout(r, 0)));
+    const { pages, sheets } = FZ.render.buildZine(FZ.scaleTemplate(t, paper.cellW, paper.cellH), slots);
+    const free = (c) => { if (c) c.width = c.height = 0; };
+    Object.values(pages).forEach(free);
+    try {
+      return await FZ.exporter.sheetToPng(sheets[sheetIndex].canvas, paper.dpi);
+    } finally {
+      sheets.forEach((s) => free(s.canvas));
+    }
+  }
+
   function showResult() {
     const t = template();
-    const { sheets, pages } = state.result;
+    const { sheets, slots } = state.result;
     const out = $('#result');
     out.innerHTML = '';
     out.hidden = false;
@@ -364,8 +377,10 @@ window.FZ = window.FZ || {};
         const row = document.createElement('div');
         row.className = 'actions';
         for (const paper of t.papers) {
-          row.appendChild(button(t_('download.' + paper.id), async () => {
-            FZ.exporter.download(await FZ.exporter.sheetToPng(sheet.canvas, paper.dpi), `${base}-${paper.id}.png`);
+          const key = 'download.' + paper.id + (paper.recommended ? '.rec' : '');
+          row.appendChild(button(t_(key), async () => {
+            const blob = paper.cellW ? await paperPng(t, slots, i, paper) : await FZ.exporter.sheetToPng(sheet.canvas, paper.dpi);
+            FZ.exporter.download(blob, `${base}${suffix}-${paper.id}.png`);
           }));
         }
         fig.appendChild(row);

@@ -24,6 +24,8 @@ It is bilingual: it starts in English, or in Spanish if your browser is set to S
 | Dos-à-dos 7 × 10 cm | 2 landscape A4 PNG (sheet 1 and sheet 2), one side only: two 7-page zines (1–7 and 8–14) glued by their back covers, both upright, with the spines on opposite sides |
 | 8 pages, double-sided | 2 PNG (side A and side B) |
 
+The 16-page, 16 landscape, 14 landscape and tête-bêche 5 × 7 cm formats can be downloaded for **A4** (sizes above, 300 dpi) or **A3** (4864 × 3440 or 3440 × 4864, 294 dpi). On A3 each page measures about 7.4 × 10.5 cm (10.5 × 7.4 cm in the landscape formats).
+
 #### From PDF or ZIP
 Upload a **PDF** (any size, meant for A4) or a **ZIP of portrait images**. ZIP images are sorted by name in natural order (`img2` comes before `img10`); `__MACOSX` and hidden files are ignored. Each page or image becomes one zine page, **centre-cropped** to 1:1.414. Landscape pages are not rotated. **8-page** zines are always made.
 
@@ -62,6 +64,8 @@ Es bilingüe: arranca en inglés, o en español si el navegador está en españo
 | Tête-bêche 7 × 10 cm | 2 PNG A4 apaisados (hoja 1 y hoja 2), por una sola cara: igual que el anterior, con un A4 por fanzine |
 | Dos-à-dos 7 × 10 cm | 2 PNG A4 apaisados (hoja 1 y hoja 2), por una sola cara: dos fanzines de 7 páginas (1–7 y 8–14) pegados por la contraportada, los dos derechos y con los lomos en lados opuestos |
 | 8 páginas a doble cara | 2 PNG (cara A y cara B) |
+
+Los formatos de 16 páginas, 16 apaisadas, 14 apaisadas y tête-bêche 5 × 7 cm se pueden descargar para **A4** (tamaños de la tabla, 300 ppp) o para **A3** (4864 × 3440 o 3440 × 4864, 294 ppp). En A3 cada página mide unos 7,4 × 10,5 cm (10,5 × 7,4 cm en los apaisados).
 
 #### Desde PDF o ZIP (nuevo)
 Se sube un **PDF** (cualquier tamaño, pensado para A4) o un **ZIP de imágenes en vertical**. Las imágenes del ZIP se ordenan por nombre en orden natural (`img2` va antes que `img10`) y se ignoran `__MACOSX` y los archivos ocultos. Cada página o imagen pasa a ser una página de fanzine, **recortada al centro** a 1:1,414. Las apaisadas no se giran. Siempre se generan fanzines de **8 páginas**.
