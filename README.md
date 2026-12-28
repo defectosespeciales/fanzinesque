@@ -18,8 +18,9 @@ It is bilingual: it starts in English, or in Spanish if your browser is set to S
 | 16 pages | 1 A4 PNG |
 | 14 landscape pages | 1 A4 PNG: two landscape 7-page mini zines (top half 1–7, bottom half 8–14) joined by gluing their hatched pages. It has a thicker centre cut line |
 | 26 mini pages | 1 PNG (4864 × 3440), downloadable for A3 (recommended) or A4: two 13-page mini zines (top half 1–13, bottom half 14–26) joined by gluing the sides marked “GLUE HERE”. Pages are about 5.2 × 7.4 cm on A3 and 3.7 × 5.2 cm on A4 |
-| Tête-bêche, 14 pages | 1 portrait A4 PNG: two 7-page zines (top half 1–7, bottom half 8–14) glued by their back covers, one upside down. Two covers, one on each side |
-| Dos-à-dos, 30 pages | 2 portrait A4 PNG (side A and side B, flip on long edge): one Z-folded cover and two stapled booklets, 1–15 and 16–30, back to back |
+| Tête-bêche 5 × 7 cm | 1 portrait A4 PNG: two 7-page zines (top half 1–7, bottom half 8–14) glued by their back covers, one upside down. Two covers, one on each side |
+| Tête-bêche 7 × 10 cm | 2 landscape A4 PNG (sheet 1 and sheet 2), one side only: the same as above, with one A4 per zine |
+| Dos-à-dos 7 × 10 cm | 2 landscape A4 PNG (sheet 1 and sheet 2), one side only: two 7-page zines (1–7 and 8–14) glued by their back covers, both upright, with the spines on opposite sides |
 | 8 pages, double-sided | 2 PNG (side A and side B) |
 
 #### From PDF or ZIP
@@ -55,8 +56,9 @@ Es bilingüe: arranca en inglés, o en español si el navegador está en españo
 | 16 páginas | 1 PNG A4 |
 | 14 páginas apaisadas | 1 PNG A4: dos minifanzines apaisados de 7 páginas (mitad superior 1–7, mitad inferior 8–14) que se unen pegando sus páginas rayadas. Lleva una línea de corte central más gruesa |
 | 26 páginas mini | 1 PNG (4864 × 3440), que se descarga para A3 (recomendado) o A4: dos minifanzines de 13 páginas (mitad superior 1–13, mitad inferior 14–26) que se unen pegando las caras marcadas «PEGAR AQUÍ». Cada página mide unos 5,2 × 7,4 cm en A3 y 3,7 × 5,2 cm en A4 |
-| Tête-bêche, 14 páginas | 1 PNG A4 vertical: dos fanzines de 7 páginas (mitad superior 1–7, mitad inferior 8–14) pegados por la contraportada, uno cabeza abajo. Tiene dos portadas, una por cada lado |
-| Dos-à-dos, 30 páginas | 2 PNG A4 verticales (cara A y cara B, volteo por el borde largo): una cubierta doblada en Z y dos cuadernillos grapados, 1–15 y 16–30, espalda con espalda |
+| Tête-bêche 5 × 7 cm | 1 PNG A4 vertical: dos fanzines de 7 páginas (mitad superior 1–7, mitad inferior 8–14) pegados por la contraportada, uno cabeza abajo. Tiene dos portadas, una por cada lado |
+| Tête-bêche 7 × 10 cm | 2 PNG A4 apaisados (hoja 1 y hoja 2), por una sola cara: igual que el anterior, con un A4 por fanzine |
+| Dos-à-dos 7 × 10 cm | 2 PNG A4 apaisados (hoja 1 y hoja 2), por una sola cara: dos fanzines de 7 páginas (1–7 y 8–14) pegados por la contraportada, los dos derechos y con los lomos en lados opuestos |
 | 8 páginas a doble cara | 2 PNG (cara A y cara B) |
 
 #### Desde PDF o ZIP (nuevo)
