@@ -153,18 +153,6 @@ window.FZ = window.FZ || {};
 
   const range = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
 
-  /** Lo que comparten las dos encuadernaciones del formato mini. */
-  const MINI_COMMON = {
-    family: 'mini',
-    icon: 'assets/f28p.png',
-    pageW: MINI_W, pageH: MINI_H,
-    // El mismo PNG sirve para los dos tamaños: solo cambia la resolución declarada.
-    papers: [
-      { id: 'a3', dpi: MINI_SHEET_W / (420 / 25.4) },
-      { id: 'a4', dpi: MINI_SHEET_W / (297 / 25.4) }
-    ]
-  };
-
   FZ.SHEET_W = SHEET_W;
   FZ.SHEET_H = SHEET_H;
 
@@ -245,31 +233,22 @@ window.FZ = window.FZ || {};
       }]
     },
 
-    // Mini anillable: dos minifanzines independientes de 14 páginas.
-    '28p': {
-      ...MINI_COMMON,
-      id: '28p',
-      get name() { return FZ.t('fmt.mini.name'); },
-      get description() { return FZ.t('fmt.mini.desc'); },
-      get note() { return FZ.t('fmt.mini.note'); },
-      get tip() { return FZ.t('fmt.28p.tip'); },
-      instructions: 'assets/instr-28p.svg',
-      pages: 28,
-      get labels() { return { 14: FZ.t('page.end1'), 15: FZ.t('page.start2') }; },
-      get gluePages() { return { X: [] }; },
-      sheets: [miniSheet(range(1, 14), range(15, 28))]
-    },
-
-    // Mini pegable: las posiciones 14 y 15 pasan a ser caras de pegado (G1 y G2)
+    // Mini: dos minifanzines que se pegan entre sí. Las posiciones 14 y 15 pasan a ser caras de pegado (G1 y G2)
     // y el contenido se numera de corrido, así que quedan 26 páginas.
     '26p': {
-      ...MINI_COMMON,
       id: '26p',
-      get name() { return FZ.t('fmt.mini.name'); },
-      get description() { return FZ.t('fmt.mini.desc'); },
-      get note() { return FZ.t('fmt.mini.note'); },
+      get name() { return FZ.t('fmt.26p.name'); },
+      get description() { return FZ.t('fmt.26p.desc'); },
+      get note() { return FZ.t('fmt.26p.note'); },
       get tip() { return FZ.t('fmt.26p.tip'); },
+      icon: 'assets/f26p.png',
       instructions: 'assets/instr-26p.svg',
+      // El mismo PNG sirve para los dos tamaños: solo cambia la resolución declarada.
+      papers: [
+        { id: 'a3', dpi: MINI_SHEET_W / (420 / 25.4) },
+        { id: 'a4', dpi: MINI_SHEET_W / (297 / 25.4) }
+      ],
+      pageW: MINI_W, pageH: MINI_H,
       pages: 26,
       get labels() { return { 13: FZ.t('page.end1'), 14: FZ.t('page.start2') }; },
       get gluePages() {

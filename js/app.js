@@ -27,15 +27,9 @@ window.FZ = window.FZ || {};
   function renderFormats() {
     const nav = $('#formats');
     nav.innerHTML = '';
-    const family = (t) => t.family || t.id;
     const isBatch = state.templateId === 'batch';
-    const current = isBatch ? null : family(template());
-    const seen = new Set();
     for (const t of Object.values(FZ.TEMPLATES)) {
-      // Las variantes de un mismo formato comparten botón.
-      if (seen.has(family(t))) continue;
-      seen.add(family(t));
-      const active = family(t) === current;
+      const active = t.id === state.templateId;
       const b = document.createElement('button');
       b.type = 'button';
       b.className = 'format' + (active ? ' active' : '');
@@ -43,7 +37,11 @@ window.FZ = window.FZ || {};
       b.innerHTML = (t.icon ? `<img src="${t.icon}" alt="">` : `<span class="format-icon" aria-hidden="true">${t.iconText}</span>`) + `<span>${t.name}</span>`;
       b.title = t.description;
       b.addEventListener('click', () => {
-        if (!active) selectTemplate(t.id);
+        if (active) return;
+        state.templateId = t.id;
+        clearResult();
+        renderFormats();
+        renderGrid();
       });
       nav.appendChild(b);
     }
@@ -68,17 +66,8 @@ window.FZ = window.FZ || {};
       $('#instrucciones').href = t.instructions;
       $('#formatNote').hidden = !t.note;
       $('#formatNote').innerHTML = t.note || '';
-      $('#miniBinding').hidden = t.family !== 'mini';
-      document.querySelectorAll('input[name="mini"]').forEach((r) => (r.checked = r.value === t.id));
     }
     if (isBatch) FZ.batchUI.show();
-  }
-
-  function selectTemplate(id) {
-    state.templateId = id;
-    clearResult();
-    renderFormats();
-    renderGrid();
   }
 
   // ---------------------------------------------------------------------------
@@ -440,8 +429,6 @@ window.FZ = window.FZ || {};
     $('#crear').addEventListener('click', createZine);
     $('#reset').addEventListener('click', resetAll);
     $('#varias').addEventListener('click', () => pickFiles(0, true));
-    document.querySelectorAll('input[name="mini"]').forEach((r) =>
-      r.addEventListener('change', () => selectTemplate(r.value)));
     $('#aplicar').addEventListener('click', applyModeToAll);
 
     FZ.batchUI.init();

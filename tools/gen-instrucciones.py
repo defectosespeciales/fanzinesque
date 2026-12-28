@@ -452,7 +452,7 @@ def pa_rings():
 
 compose([pp_sheets(), pa_holes(), pa_rings()], 'instr-anillables.svg')
 
-# --- 28 páginas mini (anillables) y 26 (pegables) --------------------------
+# --- 26 páginas mini -------------------------------------------------------
 # Tira de 8 x 2 celdas. Rayado = cara escondida; gris con gota = cara de pegado.
 HIDDEN = (3, 4)
 
@@ -578,5 +578,4 @@ def mini_steps(g):
     return [mini_cut(g), mini_split(g), mini_x2(mini_creases()), mini_x2(mini_slits()),
             mini_x2(mini_half()), mini_x2(mini_push()), mini_x2(mini_star()), mini_x2(mini_fan())]
 
-compose(mini_steps((None, None)) + [pa_holes(), pa_rings()], 'instr-28p.svg')
 compose(mini_steps((2, 5)) + [mini_glue(), pp_done()], 'instr-26p.svg')

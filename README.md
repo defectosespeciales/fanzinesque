@@ -17,7 +17,7 @@ It is bilingual: it starts in English, or in Spanish if your browser is set to S
 | 8 pages | 1 A4 PNG (3508 × 2480) |
 | 16 pages | 1 A4 PNG |
 | 14 landscape pages | 1 A4 PNG: two landscape 7-page mini zines (top half 1–7, bottom half 8–14) joined by gluing their hatched pages. It has a thicker centre cut line |
-| 28 mini pages | 1 PNG (4864 × 3440), downloadable for A3 (recommended) or A4. Two strips of 14 pages. **Ring-bound**: 28 pages (1–14 and 15–28). **Glued**: 26 pages (1–13 and 14–26), because the last side of the first strip is glued to the first side of the second. Pages are about 5.2 × 7.4 cm on A3 and 3.7 × 5.2 cm on A4 |
+| 26 mini pages | 1 PNG (4864 × 3440), downloadable for A3 (recommended) or A4: two 13-page mini zines (top half 1–13, bottom half 14–26) joined by gluing the sides marked “GLUE HERE”. Pages are about 5.2 × 7.4 cm on A3 and 3.7 × 5.2 cm on A4 |
 | 8 pages, double-sided | 2 PNG (side A and side B) |
 
 #### From PDF or ZIP
@@ -52,7 +52,7 @@ Es bilingüe: arranca en inglés, o en español si el navegador está en españo
 | 8 páginas | 1 PNG A4 (3508 × 2480) |
 | 16 páginas | 1 PNG A4 |
 | 14 páginas apaisadas | 1 PNG A4: dos minifanzines apaisados de 7 páginas (mitad superior 1–7, mitad inferior 8–14) que se unen pegando sus páginas rayadas. Lleva una línea de corte central más gruesa |
-| 28 páginas mini | 1 PNG (4864 × 3440), que se descarga para A3 (recomendado) o A4. Dos tiras de 14 páginas. **Anillables**: 28 páginas (1–14 y 15–28). **Pegables**: 26 páginas (1–13 y 14–26), porque la última cara de la primera tira se pega con la primera de la segunda. Cada página mide unos 5,2 × 7,4 cm en A3 y 3,7 × 5,2 cm en A4 |
+| 26 páginas mini | 1 PNG (4864 × 3440), que se descarga para A3 (recomendado) o A4: dos minifanzines de 13 páginas (mitad superior 1–13, mitad inferior 14–26) que se unen pegando las caras marcadas «PEGAR AQUÍ». Cada página mide unos 5,2 × 7,4 cm en A3 y 3,7 × 5,2 cm en A4 |
 | 8 páginas a doble cara | 2 PNG (cara A y cara B) |
 
 #### Desde PDF o ZIP (nuevo)
