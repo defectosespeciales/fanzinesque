@@ -78,9 +78,9 @@ window.FZ = window.FZ || {};
    * Marcas de un fanzine clásico de 8 páginas (4 x 2 celdas) que ocupa una franja
    * de alto 2*cellH empezando en oy. Mismo estilo que LINES_8, a otra escala.
    */
-  function lines8Band(oy, cellW, cellH) {
+  function lines8Band(oy, cellW, cellH, sheetW = SHEET_W) {
     // La primera línea es la ranura central (corte).
-    return [[cellW, oy + cellH, cellW * 3, oy + cellH], ...foldMarks(oy, 4, cellW, cellH, SHEET_W)];
+    return [[cellW, oy + cellH, cellW * 3, oy + cellH], ...foldMarks(oy, 4, cellW, cellH, sheetW)];
   }
 
   /** Marcas de doblado de una franja de "cols" x 2 celdas que empieza en oy. */
@@ -150,6 +150,26 @@ window.FZ = window.FZ || {};
       ]
     };
   }
+
+  // ---------------------------------------------------------------------------
+  // A4 vertical con 4 x 4 celdas de 620 x 877 (tête-bêche y dos-à-dos).
+  // ---------------------------------------------------------------------------
+  const A8_W = 620;
+  const A8_H = 877;
+  const PORT_W = SHEET_H;  // 2480
+  const PORT_H = SHEET_W;  // 3508
+
+  /** Fila de páginas derechas. */
+  const row = (r, pages) => pages.map((p, c) => [c * A8_W, r * A8_H, p, 0]);
+
+  /** Franja 4 x 2 de un fanzine clásico de 8 páginas; pages: qué va en cada posición. */
+  const band8 = (r, pages) => [
+    ...[1, 8, 7, 6].map((p, c) => [c * A8_W, r * A8_H, pages[p - 1], 180]),
+    ...row(r + 1, [2, 3, 4, 5].map((p) => pages[p - 1]))
+  ];
+
+  const portMarks = [0, 2].flatMap((r) => foldMarks(r * A8_H, 4, A8_W, A8_H, PORT_W));
+  const thinCut = (x1, y1, x2, y2) => ({ line: [x1, y1, x2, y2], width: 3, halo: 7, label: null });
 
   const range = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
 
@@ -255,6 +275,90 @@ window.FZ = window.FZ || {};
         return { X: [], G1: FZ.t('print.gMini.1'), G2: FZ.t('print.gMini.2') };
       },
       sheets: [miniSheet([...range(1, 13), 'G1'], ['G2', ...range(14, 26)])]
+    },
+
+    // Tête-bêche: dos fanzines clásicos de 8 posiciones. La última de cada uno es la cara
+    // de pegado, y el segundo se pega cabeza abajo: así los dos lomos coinciden.
+    'tete-beche': {
+      id: 'tete-beche',
+      get name() { return FZ.t('fmt.tb.name'); },
+      get description() { return FZ.t('fmt.tb.desc'); },
+      get note() { return FZ.t('fmt.tb.note'); },
+      get tip() { return FZ.t('fmt.tb.tip'); },
+      icon: 'assets/ftete-beche.png',
+      instructions: 'assets/instr-tete-beche.svg',
+      pages: 14,
+      get labels() {
+        return { 1: FZ.t('page.cover1'), 7: FZ.t('page.end1'), 8: FZ.t('page.cover2'), 14: FZ.t('page.end2') };
+      },
+      pageW: A8_W, pageH: A8_H,
+      get gluePages() { return { G: FZ.t('print.gTb') }; },
+      sheets: [{
+        label: '',
+        w: PORT_W, h: PORT_H,
+        cellW: A8_W, cellH: A8_H,
+        cells: [...band8(0, [...range(1, 7), 'G']), ...band8(2, [...range(8, 14), 'G'])],
+        lines: [...lines8Band(0, A8_W, A8_H, PORT_W), ...lines8Band(2 * A8_H, A8_W, A8_H, PORT_W)],
+        // El rótulo cae sobre la cara de pegado, para no tocar ninguna imagen.
+        cutLines: [{ line: [0, 2 * A8_H, PORT_W, 2 * A8_H], label: [A8_W + 40, 2 * A8_H + 12] }]
+      }]
+    },
+
+    // Dos-à-dos: cubierta de tres paneles en Z (fila 1) y dos cuadernillos de tres pliegos
+    // (filas 2 a 4: columna izquierda, fanzine 1; columna derecha, fanzine 2).
+    // Cada fanzine: portada, interior de portada, 12 páginas y su cara del panel central.
+    // La cara A lleva los interiores de los pliegos, así que basta con apilar la columna
+    // con la fila de abajo encima. La cara B va en espejo (volteo por el borde largo).
+    'dos-a-dos': {
+      id: 'dos-a-dos',
+      get name() { return FZ.t('fmt.dd.name'); },
+      get description() { return FZ.t('fmt.dd.desc'); },
+      get note() { return FZ.t('fmt.dd.note'); },
+      get tip() { return FZ.t('fmt.dd.tip'); },
+      icon: 'assets/fdos-a-dos.png',
+      instructions: 'assets/instr-dos-a-dos.svg',
+      pages: 30,
+      get labels() {
+        return {
+          1: FZ.t('page.cover1'), 2: FZ.t('page.inside'), 15: FZ.t('page.centre1'),
+          16: FZ.t('page.cover2'), 17: FZ.t('page.inside'), 30: FZ.t('page.centre2')
+        };
+      },
+      pageW: A8_W, pageH: A8_H,
+      get gluePages() { return { X: FZ.t('print.spare') }; },
+      sheets: [
+        {
+          id: 'a',
+          get label() { return FZ.t('sideA'); },
+          w: PORT_W, h: PORT_H,
+          cellW: A8_W, cellH: A8_H,
+          cells: [
+            ...row(0, [2, 15, 16, 'X']),
+            ...row(1, [4, 13, 19, 28]),
+            ...row(2, [6, 11, 21, 26]),
+            ...row(3, [8, 9, 23, 24])
+          ],
+          lines: portMarks,
+          cutLines: [
+            ...[1, 2, 3].map((r) => thinCut(0, r * A8_H, PORT_W, r * A8_H)),
+            thinCut(2 * A8_W, A8_H, 2 * A8_W, PORT_H),
+            { ...thinCut(3 * A8_W, 0, 3 * A8_W, A8_H), label: [3 * A8_W + 12, 60] }
+          ]
+        },
+        {
+          id: 'b',
+          get label() { return FZ.t('sideB'); },
+          w: PORT_W, h: PORT_H,
+          cellW: A8_W, cellH: A8_H,
+          cells: [
+            ...row(0, ['X', 17, 30, 1]),
+            ...row(1, [29, 18, 14, 3]),
+            ...row(2, [27, 20, 12, 5]),
+            ...row(3, [25, 22, 10, 7])
+          ],
+          lines: portMarks
+        }
+      ]
     },
 
     '8x2p': {

@@ -536,3 +536,167 @@ def mini_steps(g):
             x2(mini_half()), x2(mini_push()), x2(mini_star()), x2(mini_fan())]
 
 compose(mini_steps((2, 5)) + [p_glue(), p_thick()], 'instr-26p.svg')
+
+# --- Tête-bêche y dos-à-dos (A4 vertical, 4 x 4 celdas) ----------------------
+def head(x, y, up=True, s=1.0):
+    """Triángulo que señala hacia dónde queda la cabeza de la página."""
+    k = -1 if up else 1
+    return poly([(x - 9 * s, y - k * 7 * s), (x + 9 * s, y - k * 7 * s), (x, y + k * 8 * s)], 'ink')
+
+def tb_half(x, y, w, h):
+    return sheet(x, y, w, h, 4, 2, creases=False) + glue_cell(x + w / 4, y, w / 4, h / 2)
+
+def tb_cut():
+    w, h = 124, 175.4
+    x, y = (PW - w) / 2 + 10, (PH - h) / 2
+    s = tb_half(x, y, w, h / 2) + tb_half(x, y + h / 2, w, h / 2)
+    s += line(x - 6, y + h / 2, x + w + 6, y + h / 2, 'cut')
+    return s + scissors(x - 22, y + h / 2, 0, 0.95)
+
+def tb_split():
+    w, h = 120, 84.8
+    x = (PW - w) / 2 - 4
+    s = tb_half(x, 16, w, h) + tb_half(x, 119, w, h)
+    return s + straight(x + w + 20, 70, x + w + 20, 42) + straight(x + w + 20, 150, x + w + 20, 178)
+
+def tb_glue():
+    """Las dos contraportadas, una cabeza abajo: los lomos quedan enfrentados."""
+    w, h, y = 74, 104, 68
+    xa, xb = 40, PW - 40 - w
+    s = ''
+    for x, up in ((xa, True), (xb, False)):
+        s += rect(x, y, w, h, 'back') + glue(x + w / 2, y + h / 2, 1.1)
+        s += head(x + w / 2, y + (15 if up else h - 15), up)
+    s += line(xa + w, y, xa + w, y + h, 'cut') + line(xb, y, xb, y + h, 'cut')
+    s += straight(xa + w + 10, y + h / 2, xb - 10, y + h / 2, 'arrow2')
+    # El segundo se gira media vuelta antes de pegarlo.
+    return s + path(f'M{xb + 6},{y - 10} C{xb + 14},{y - 40} {xb + w - 14},{y - 40} {xb + w - 4},{y - 12}', 'arrow')
+
+def tb_done():
+    """Se voltea de arriba abajo y aparece la otra portada, también derecha."""
+    w, h, y = 72, 102, 62
+    xa, xb = 34, PW - 46 - w
+    s = ''
+    for x in (xa, xb):
+        s += booklet(x, y, w, h, layers=5) + head(x + w / 2, y + 18)
+    s += dot(xa + w / 2, y + h / 2 + 6)
+    s += dot(xb + w / 2 - 8, y + h / 2 + 6) + dot(xb + w / 2 + 8, y + h / 2 + 6)
+    m = (xa + w + xb) / 2 + 6
+    return s + path(f'M{m - 10},{y + h - 12} C{m + 18},{y + h - 26} {m + 18},{y + 26} {m - 10},{y + 12}', 'arrow')
+
+compose([tb_cut(), tb_split()] + [x2(p) for p in fold_steps()] + [tb_glue(), tb_done()],
+        'instr-tete-beche.svg')
+
+def dots(x, y, n):
+    """Un punto = fanzine 1; dos puntos = fanzine 2."""
+    return dot(x, y) if n == 1 else dot(x - 6, y) + dot(x + 6, y)
+
+def spread(x, y, cw, ch, n):
+    """Pliego de dos páginas, con su pliegue en el centro."""
+    return rect(x, y, 2 * cw, ch) + line(x + cw, y, x + cw, y + ch) + dots(x + cw / 2, y + ch / 2, n)
+
+def dd_duplex():
+    """Cara A y cara B: volteo de lado, por el borde largo."""
+    w, h = 84, 118.8
+    x1, x2, y = 34, PW - 84 - 34, (PH - h) / 2 + 18
+    s = sheet(x1, y, w, h, 4, 4, creases=False) + sheet(x2, y, w, h, 4, 4, 'back', creases=False)
+    s += line(PW / 2, y - 14, PW / 2, y + h + 14)
+    a, b, t = x1 + w / 2, x2 + w / 2, y - 10
+    return s + path(f'M{a:.1f},{t:.1f} C{a:.1f},{t - 40:.1f} {b:.1f},{t - 40:.1f} {b:.1f},{t:.1f}', 'arrow')
+
+def dd_cut():
+    w, h = 124, 175.4
+    cw, ch = w / 4, h / 4
+    x, y = (PW - w) / 2 + 4, (PH - h) / 2 + 6
+    s = sheet(x, y, w, h, 4, 4, creases=False, hatch=[(3, 0)])
+    for r in (1, 2, 3):
+        s += line(x - 5, y + r * ch, x + w + 5, y + r * ch, 'cut') + scissors(x - 21, y + r * ch, 0, 0.8)
+    s += line(x + 2 * cw, y + ch, x + 2 * cw, y + h, 'cut')
+    s += line(x + 3 * cw, y - 5, x + 3 * cw, y + ch, 'cut')
+    return s + scissors(x + 3 * cw, y - 12, 90, 0.6)
+
+def dd_pieces():
+    """Cubierta arriba; debajo, los pliegos del fanzine 1 (izquierda) y del 2 (derecha)."""
+    cw, ch = 28, 39.6
+    x, y = PW / 2 - 2 * cw - 9, 14
+    s = rect(x, y, 3 * cw, ch, 'back')
+    for c in (1, 2): s += line(x + c * cw, y, x + c * cw, y + ch)
+    for r in range(3):
+        yy = y + (r + 1) * (ch + 8) + 6
+        s += spread(x, yy, cw, ch, 1) + spread(x + 2 * cw + 18, yy, cw, ch, 2)
+    return s
+
+def dd_stack():
+    """Cada columna se apila sin girar los pliegos: la fila de abajo queda encima."""
+    cw, ch = 27, 38
+    s = ''
+    for n, x in ((1, 44), (2, 172)):
+        for r in range(3): s += spread(x, 42 + r * (ch + 13), cw, ch, n)
+        ax = x + 2 * cw + 8
+        s += path(f'M{ax},{42 + 2 * (ch + 13) + ch / 2} C{ax + 22},{42 + 2 * (ch + 13)} {ax + 22},{42 + ch} {ax},{42 + ch / 2}', 'arrow')
+    return s
+
+def dd_staple(n):
+    """Taco abierto sobre los dos paneles de la izquierda; dos grapas en el pliegue."""
+    cw, ch = 56, 79
+    x, y = (PW - 3 * cw) / 2, 82
+    s = rect(x, y, 3 * cw, ch, 'back') + line(x + 2 * cw, y, x + 2 * cw, y + ch)
+    if n == 2:  # el primer cuadernillo ya está grapado, por debajo
+        s += rect(x + cw + 5, y + ch, 2 * cw - 10, 6, 'paper')
+    for i in range(2, -1, -1): s += rect(x + 5 + i * 2.5, y + 5 - i * 2.5, 2 * cw - 10, ch - 10)
+    s += line(x + cw, y + 5, x + cw, y + ch - 5) + dots(x + cw / 2, y + ch / 2, n)
+    for yy in (y + 22, y + ch - 22):
+        s += line(x + cw, yy - 8, x + cw, yy + 8, 'cut')
+    for k in (-1, 1):
+        s += path(f'M{x + cw + k * 16 - 8},{y - 38} v-11 h16 v11', 'ring')
+    return s + straight(x + cw, y - 32, x + cw, y - 8)
+
+def dd_flip():
+    """Dar la vuelta a la cubierta, de lado."""
+    cw, ch, y = 34, 48, 104
+    xa, xb = 24, PW - 24 - 3 * cw
+    s = rect(xa, y, 3 * cw, ch, 'back') + rect(xb, y, 3 * cw, ch, 'back')
+    for x in (xa, xb):
+        for c in (1, 2): s += line(x + c * cw, y, x + c * cw, y + ch)
+    s += rect(xa + 3, y + 3, 2 * cw - 6, ch - 6) + line(xa + cw, y + 3, xa + cw, y + ch - 3, 'cut')
+    s += dots(xa + cw / 2, y + ch / 2, 1)
+    a, b, t = xa + 1.5 * cw, xb + 1.5 * cw, y - 10
+    return s + path(f'M{a},{t} C{a},{t - 52} {b},{t - 52} {b},{t}', 'arrow')
+
+def fan(x, y, side, n):
+    """Hojas de un cuadernillo vistas de canto, desde su lomo (x, y)."""
+    s = ''
+    for i in range(6):
+        t = math.radians(-13 + i * 5.2)
+        s += edge([(x, y), (x + side * 118 * math.cos(t), y + 118 * math.sin(t))], 1.8)
+    return s
+
+def dd_zed():
+    """Desde arriba: la cubierta en Z, con un cuadernillo en cada pliegue."""
+    L, R, m = 66, PW - 66, 112
+    a, b = (L, m - 34), (R, m + 34)
+    s = ''
+    # Panel central en diagonal; cada cuadernillo ocupa el ángulo de su pliegue.
+    ang = math.atan2(68, R - L)
+    for i in range(1, 6):
+        t = ang - i * (ang + 0.22) / 6
+        d = 118
+        s += edge([a, (a[0] + d * math.cos(t), a[1] + d * math.sin(t))], 1.8)
+        s += edge([b, (b[0] - d * math.cos(t), b[1] - d * math.sin(t))], 1.8)
+    s += edge([(L + 146, m - 34 - 32), a, b, (R - 146, m + 34 + 32)], 6)
+    s += dots(L - 20, m - 34, 1) + dots(R + 22, m + 34, 2)
+    s += curved(R + 4, m - 58, R + 14, m - 18, bend=-0.4)
+    return s + curved(L - 4, m + 58, L - 14, m + 18, bend=-0.4)
+
+def dd_done():
+    """Se gira como al pasar una página y aparece la otra portada, también derecha."""
+    w, h, y = 72, 102, 78
+    xa, xb = 34, PW - 46 - w
+    s = ''
+    for x, n in ((xa, 1), (xb, 2)):
+        s += booklet(x, y, w, h, layers=6) + head(x + w / 2, y + 18) + dots(x + w / 2, y + h / 2 + 6, n)
+    a, b, t = xa + w / 2, xb + w / 2, y - 10
+    return s + path(f'M{a},{t} C{a},{t - 38} {b},{t - 38} {b},{t}', 'arrow')
+
+compose([dd_duplex(), dd_cut(), dd_pieces(), dd_stack(), dd_staple(1), dd_flip(), dd_staple(2),
+         dd_zed(), dd_done()], 'instr-dos-a-dos.svg')
