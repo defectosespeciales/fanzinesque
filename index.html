@@ -5,7 +5,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="generator" content="DFX">
-  <meta name="description" content="Free tool to make 8, 14 and 16-page zines on a single A4 sheet, or turn a whole PDF into several zines. It runs in your browser: your images are never uploaded anywhere. Download a print-ready 300 dpi PNG.">
+  <meta name="description" content="Free tool to make 8, 14, 16 and 28-page zines on a single A4 sheet, or turn a whole PDF into several zines. It runs in your browser: your images are never uploaded anywhere. Download a print-ready 300 dpi PNG.">
   <meta name="author" content="DFX · defectosespeciales.com">
   <meta name="theme-color" content="#ffffff">
   <link rel="canonical" href="https://defectosespeciales.github.io/fanzinesque/">
@@ -18,7 +18,7 @@
   <meta property="og:locale:alternate" content="es_ES">
   <meta property="og:url" content="https://defectosespeciales.github.io/fanzinesque/">
   <meta property="og:title" content="Fanzinesque · Make your zine on a single A4 sheet">
-  <meta property="og:description" content="Make 8, 14 and 16-page zines on a single A4 sheet, or turn a PDF into several zines. Free, in your browser, nothing uploaded.">
+  <meta property="og:description" content="Make 8, 14, 16 and 28-page zines on a single A4 sheet, or turn a PDF into several zines. Free, in your browser, nothing uploaded.">
   <meta property="og:image" content="https://defectosespeciales.github.io/fanzinesque/assets/og-image.png">
   <meta property="og:image:secure_url" content="https://defectosespeciales.github.io/fanzinesque/assets/og-image.png">
   <meta property="og:image:type" content="image/png">
@@ -29,7 +29,7 @@
   <!-- X / Twitter, Bluesky -->
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Fanzinesque · Make your zine on a single A4 sheet">
-  <meta name="twitter:description" content="Make 8, 14 and 16-page zines on a single A4 sheet, or turn a PDF into several zines. Free, in your browser, nothing uploaded.">
+  <meta name="twitter:description" content="Make 8, 14, 16 and 28-page zines on a single A4 sheet, or turn a PDF into several zines. Free, in your browser, nothing uploaded.">
   <meta name="twitter:image" content="https://defectosespeciales.github.io/fanzinesque/assets/og-image.png">
   <meta name="twitter:image:alt" content="Fanzinesque logo">
 
@@ -41,7 +41,7 @@
     "name": "Fanzinesque",
     "url": "https://defectosespeciales.github.io/fanzinesque/",
     "image": "https://defectosespeciales.github.io/fanzinesque/assets/og-image.png",
-    "description": "Free tool to make 8, 14 and 16-page zines on a single A4 sheet, or turn a whole PDF into several zines. It runs in your browser: your images are never uploaded anywhere. Download a print-ready 300 dpi PNG.",
+    "description": "Free tool to make 8, 14, 16 and 28-page zines on a single A4 sheet, or turn a whole PDF into several zines. It runs in your browser: your images are never uploaded anywhere. Download a print-ready 300 dpi PNG.",
     "applicationCategory": "DesignApplication",
     "operatingSystem": "Any (web browser)",
     "inLanguage": ["en", "es"],
@@ -68,6 +68,13 @@
 
   <main class="layout">
     <section id="manual" class="editor" data-i18n-attr="aria-label:pages.aria">
+      <p id="formatNote" class="tip" hidden></p>
+      <fieldset id="miniBinding" class="modes" hidden>
+        <legend data-i18n="batch.legend">Binding</legend>
+        <label><input type="radio" name="mini" value="28p" checked> <span data-i18n-html="mini.ring"><b>Ring-bound</b>: 28 pages, in two separate 14-page mini zines, to join with rings or a spiral.</span></label>
+        <label><input type="radio" name="mini" value="26p"> <span data-i18n-html="mini.glue"><b>Glued</b>: 26 pages. The back of the first mini zine is glued to the front of the second one, so those two sides carry no content.</span></label>
+      </fieldset>
+
       <div class="toolbar">
         <span id="counter" class="counter"></span>
         <button type="button" id="varias" class="link" data-i18n="addMany">+ Add several images</button>

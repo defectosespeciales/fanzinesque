@@ -7,7 +7,7 @@
 window.FZ = window.FZ || {};
 
 (function () {
-  const MAX_SLOTS = 16;
+  const MAX_SLOTS = Math.max(...Object.values(FZ.TEMPLATES).map((t) => t.pages));
   const MODES = ['recorte', 'ajustar-alto', 'ajustar-ancho'];
   const t_ = (key, params) => FZ.t(key, params);
 
@@ -27,25 +27,28 @@ window.FZ = window.FZ || {};
   function renderFormats() {
     const nav = $('#formats');
     nav.innerHTML = '';
+    const family = (t) => t.family || t.id;
+    const isBatch = state.templateId === 'batch';
+    const current = isBatch ? null : family(template());
+    const seen = new Set();
     for (const t of Object.values(FZ.TEMPLATES)) {
+      // Las variantes de un mismo formato comparten botón.
+      if (seen.has(family(t))) continue;
+      seen.add(family(t));
+      const active = family(t) === current;
       const b = document.createElement('button');
       b.type = 'button';
-      b.className = 'format' + (t.id === state.templateId ? ' active' : '');
-      b.setAttribute('aria-pressed', t.id === state.templateId);
+      b.className = 'format' + (active ? ' active' : '');
+      b.setAttribute('aria-pressed', active);
       b.innerHTML = (t.icon ? `<img src="${t.icon}" alt="">` : `<span class="format-icon" aria-hidden="true">${t.iconText}</span>`) + `<span>${t.name}</span>`;
       b.title = t.description;
       b.addEventListener('click', () => {
-        if (state.templateId === t.id) return;
-        state.templateId = t.id;
-        clearResult();
-        renderFormats();
-        renderGrid();
+        if (!active) selectTemplate(t.id);
       });
       nav.appendChild(b);
     }
     const batchBtn = document.createElement('button');
     batchBtn.type = 'button';
-    const isBatch = state.templateId === 'batch';
     batchBtn.className = 'format' + (isBatch ? ' active' : '');
     batchBtn.setAttribute('aria-pressed', isBatch);
     batchBtn.innerHTML = `<img src="assets/flibropdf.png" alt=""><span>${t_('fmt.batch.name')}</span>`;
@@ -60,8 +63,22 @@ window.FZ = window.FZ || {};
 
     $('#manual').hidden = isBatch;
     $('#batch').hidden = !isBatch;
-    if (!isBatch) $('#instrucciones').href = template().instructions;
+    if (!isBatch) {
+      const t = template();
+      $('#instrucciones').href = t.instructions;
+      $('#formatNote').hidden = !t.note;
+      $('#formatNote').innerHTML = t.note || '';
+      $('#miniBinding').hidden = t.family !== 'mini';
+      document.querySelectorAll('input[name="mini"]').forEach((r) => (r.checked = r.value === t.id));
+    }
     if (isBatch) FZ.batchUI.show();
+  }
+
+  function selectTemplate(id) {
+    state.templateId = id;
+    clearResult();
+    renderFormats();
+    renderGrid();
   }
 
   // ---------------------------------------------------------------------------
@@ -354,6 +371,18 @@ window.FZ = window.FZ || {};
       out.appendChild(fig);
 
       const suffix = sheet.id ? '-' + sheet.id : '';
+      if (t.papers) {
+        const row = document.createElement('div');
+        row.className = 'actions';
+        for (const paper of t.papers) {
+          row.appendChild(button(t_('download.' + paper.id), async () => {
+            FZ.exporter.download(await FZ.exporter.sheetToPng(sheet.canvas, paper.dpi), `${base}-${paper.id}.png`);
+          }));
+        }
+        fig.appendChild(row);
+        return;
+      }
+
       const b = button(sheet.label ? t_('download.pngSide', { side: sheet.label }) : t_('download.png'), async () => {
         FZ.exporter.download(await FZ.exporter.sheetToPng(sheet.canvas), `${base}${suffix}.png`);
       });
@@ -411,6 +440,8 @@ window.FZ = window.FZ || {};
     $('#crear').addEventListener('click', createZine);
     $('#reset').addEventListener('click', resetAll);
     $('#varias').addEventListener('click', () => pickFiles(0, true));
+    document.querySelectorAll('input[name="mini"]').forEach((r) =>
+      r.addEventListener('change', () => selectTemplate(r.value)));
     $('#aplicar').addEventListener('click', applyModeToAll);
 
     FZ.batchUI.init();
