@@ -105,109 +105,42 @@ def curved(x1, y1, x2, y2, bend=0.4, cls='arrow'):
 def straight(x1, y1, x2, y2, cls='arrow'):
     return path(f'M{x1:.1f},{y1:.1f} L{x2:.1f},{y2:.1f}', cls)
 
-def zigzag(x, y, w, h, n, cls='paper'):
-    """Acordeón visto de lado: n tramos."""
-    pts = [(x + w * i / n, y + (h if i % 2 else 0)) for i in range(n + 1)]
-    return polyline(pts, cls).replace('class="paper"', 'class="paper" fill="none" style="fill:none"')
-
 # ---------------------------------------------------------------------------
-# Viñetas comunes (todas dibujan dentro de una caja PW x PH con origen 0,0)
+# Piezas comunes (cada viñeta se dibuja en una caja PW x PH con origen 0,0)
+#   gris con gota = cara de pegado; gris liso = reverso sin imprimir
 # ---------------------------------------------------------------------------
-def p_fold_long(cols=4, rows=2, w=190, h=120, back=False, hatch=()):
-    """Hoja con pliegue horizontal central: doblar arriba sobre abajo."""
-    x, y = (PW - w) / 2, (PH - h) / 2 + 10
-    s = sheet(x, y, w, h, cols, rows, 'back' if back else 'paper', creases=False, hatch=hatch)
-    s += line(x - 8, y + h / 2, x + w + 8, y + h / 2, 'fold')
-    s += curved(x + w - 30, y + 18, x + w - 30, y + h - 14, bend=-0.55)
+def x2(svg):
+    """Marca de 'repetir con las dos tiras'."""
+    b = ''.join(rect(46 + i * 6, 12 + i * 6, 38, 14, 'paper') for i in (1, 0))
+    return svg + b
+
+# Papel visto de canto.
+def edge(pts, w=3):
+    return ('<polyline points="' + ' '.join(f'{x:.1f},{y:.1f}' for x, y in pts)
+            + f'" fill="none" stroke="#333" stroke-width="{w}" stroke-linejoin="round" stroke-linecap="round"/>')
+
+def dot(x, y): return f'<circle cx="{x:.1f}" cy="{y:.1f}" r="3.6" class="ink"/>'
+
+def glue_cell(x, y, w, h):
+    return rect(x, y, w, h, 'back') + glue(x + w / 2, y + h / 2 + 1, min(w, h) / 42)
+
+def p_glue(w=74, h=104):
+    """Dos librillos que se pegan por las caras grises."""
+    y = (PH - h) / 2 + 16
+    s = booklet(28, y, w, h, 'back', layers=3) + booklet(PW - w - 38, y, w, h, 'back', layers=3)
+    s += glue(28 + w / 2, y + h / 2, 1.1) + glue(PW - w / 2 - 38, y + h / 2, 1.1)
+    s += straight(28 + w + 16, y + h / 2, PW - w - 46, y + h / 2, 'arrow2')
     return s
 
-def p_creases(cols=4, rows=2, w=190, h=120, hatch=()):
-    """Hoja abierta con todos los pliegues marcados y flechas en cada pliegue vertical."""
-    x, y = (PW - w) / 2, (PH - h) / 2 + 10
-    s = sheet(x, y, w, h, cols, rows, hatch=hatch)
-    for c in range(1, cols):
-        xx = x + w * c / cols
-        s += curved(xx - 22, y - 8, xx + 22, y - 8, bend=-0.5)
-    return s
+def p_booklet(w=82, h=116):
+    return booklet((PW - w) / 2 - 6, (PH - h) / 2 + 4, w, h)
 
-def p_slit(w=190, h=120, hatch=()):
-    """Doblada por la mitad (2 columnas visibles) y corte desde el pliegue."""
-    hw = w / 2
-    x, y = (PW - hw) / 2 + 10, (PH - h) / 2 + 10
-    s = rect(x + 5, y + 5, hw, h, 'back')
-    s += sheet(x, y, hw, h, 2, 2, creases=False)
-    s += line(x + hw / 2, y, x + hw / 2, y + h, 'fold')
-    s += line(x, y + h / 2, x + hw / 2, y + h / 2, 'cut')
-    s += scissors(x + hw / 2 + 24, y + h / 2, 180, 1.05)
-    return s
-
-def p_open_slit(w=190, h=120, hatch=()):
-    x, y = (PW - w) / 2, (PH - h) / 2 + 10
-    s = sheet(x, y, w, h, 4, 2, creases=False, hatch=hatch)
-    s += line(x - 8, y + h / 2, x + w / 4, y + h / 2, 'fold')
-    s += line(x + 3 * w / 4, y + h / 2, x + w + 8, y + h / 2, 'fold')
-    s += line(x + w / 4, y + h / 2, x + 3 * w / 4, y + h / 2, 'cut')
-    s += curved(x + w - 22, y + 16, x + w - 22, y + h - 14, bend=-0.55)
-    return s
-
-def p_push(w=176, h=56, landscape=False):
-    """Tira doblada a lo largo, de pie y en perspectiva: al empujar los extremos
-    hacia dentro, el centro se abre como una caja."""
-    H = 70                         # alto de la tira
-    dy = lambda p: (p[0], p[1] + H)
-    L0, A = (34, 92), (96, 86)     # ala izquierda
-    K, F = (146, 66), (150, 112)   # esquina trasera y delantera de la caja
-    B, R0 = (204, 84), (250, 90)   # ala derecha
+def p_thick(w=82, h=116):
+    """Librito grueso: varios librillos unidos."""
+    x, y = (PW - w) / 2 - 14, (PH - h) / 2 + 2
     s = ''
-    # caras traseras de la caja (interior, más oscuras)
-    s += poly([A, K, dy(K), dy(A)], 'dark') + poly([K, B, dy(B), dy(K)], 'back')
-    # alas
-    s += poly([L0, A, dy(A), dy(L0)], 'paper') + poly([B, R0, dy(R0), dy(B)], 'paper')
-    # caras delanteras
-    s += poly([A, F, dy(F), dy(A)], 'paper') + poly([F, B, dy(B), dy(F)], 'back')
-    # pliegues en las aristas verticales
-    for p in (A, F, B):
-        s += line(p[0], p[1] + 4, p[0], p[1] + H - 4, 'fold')
-    # flechas: empujar los extremos hacia el centro
-    yb = L0[1] + H + 26
-    s += straight(L0[0] - 6, yb, L0[0] + 34, yb)
-    s += straight(R0[0] + 6, yb, R0[0] - 34, yb)
-    return s
-
-def p_cross(arm=58, thick=36, landscape=False):
-    """Las cuatro hojas en pie alrededor del lomo central (en perspectiva) y
-    flechas que las cierran en librito."""
-    H = 104
-    dy = lambda p: (p[0], p[1] + H)
-    C = (140, 60)                                   # arista central (lomo)
-    BL, BR = (50, 48), (230, 48)                    # hojas de atrás
-    FL, FR = (88, 80), (194, 78)                    # hojas de delante
-    s = ''
-    s += poly([C, BL, dy(BL), dy(C)], 'back') + poly([C, BR, dy(BR), dy(C)], 'dark')
-    s += poly([C, FL, dy(FL), dy(C)], 'paper') + poly([C, FR, dy(FR), dy(C)], 'back')
-    s += line(C[0], C[1], C[0], C[1] + H, 'cut')
-    # flechas: cerrar las hojas
-    s += curved(BL[0] - 14, BL[1] + H - 20, BL[0] + 14, BL[1] + H + 26, bend=-0.6)
-    s += curved(BR[0] + 14, BR[1] + 30, BR[0] - 4, BR[1] - 18, bend=-0.6)
-    return s
-
-def p_booklet(landscape=False, front='paper'):
-    if landscape:
-        w, h = 118, 82
-    else:
-        w, h = 82, 116
-    return booklet((PW - w) / 2 - 6, (PH - h) / 2 + 4, w, h, front)
-
-def p_duplex():
-    """Impresión a doble cara: cara clara, flecha de giro por el borde largo, cara gris."""
-    w, h = 104, 72
-    x1, y = 22, (PH - h) / 2 + 10
-    x2 = PW - w - 22
-    s = sheet(x1, y, w, h, 4, 2, creases=False)
-    s += sheet(x2, y, w, h, 4, 2, 'back', creases=False)
-    # flecha de volteo por el borde largo (eje horizontal)
-    s += path(f'M{x1 + w/2:.1f},{y - 12:.1f} C{x1 + w/2:.1f},{y - 58:.1f} {x2 + w/2:.1f},{y - 58:.1f} {x2 + w/2:.1f},{y - 12:.1f}', 'arrow')
-    return s
+    for i in range(10, 0, -1): s += rect(x + i * 2.6, y + i * 2.6, w, h, 'paper')
+    return s + rect(x, y, w, h, 'paper') + line(x, y, x, y + h, 'cut')
 
 # ---------------------------------------------------------------------------
 # Composición
@@ -243,214 +176,235 @@ def compose(panels, name):
         f.write(svg)
     print(name, W, H)
 
+# --- Doblado de 4 x 2 celdas -------------------------------------------------
+# Lo usan los formatos de 8, 8 a doble cara y 14 páginas (cada una de sus tiras).
+def fold_creases(w, h):
+    """Marcar todos los pliegues."""
+    x, y = (PW - w) / 2, (PH - h) / 2 + 14
+    s = sheet(x, y, w, h, 4, 2)
+    for c in range(1, 4):
+        xx = x + w * c / 4
+        s += curved(xx - 17, y - 8, xx + 17, y - 8, bend=-0.5)
+    return s
+
+def slit_sheet(x, y, w, h):
+    s = sheet(x, y, w, h, 4, 2, creases=False)
+    return s + line(x + w / 4, y + h / 2, x + 3 * w / 4, y + h / 2, 'cut')
+
+def folded_cut(x, y, cw, ch):
+    """Hoja doblada por la mitad, con el pliegue a la izquierda: se corta desde él."""
+    s = rect(x, y, 2 * cw + 5, 2 * ch, 'back') + sheet(x, y, 2 * cw, 2 * ch, 2, 2, creases=False)
+    return s + line(x, y + ch, x + cw, y + ch, 'cut') + scissors(x - 18, y + ch, 0, 0.9)
+
+def fold_slit(landscape):
+    """Cortar desde el pliegue y abrir: queda una ranura en el centro."""
+    if landscape:
+        cw, ch, y = 44, 31, 44
+        x = (PW - 2 * cw) / 2
+        s = folded_cut(x, y, cw, ch) + straight(PW / 2, y + 2 * ch + 7, PW / 2, y + 2 * ch + 24)
+        return s + slit_sheet((PW - 4 * cw) / 2, y + 2 * ch + 32, 4 * cw, 2 * ch)
+    cw, ch = 30, 42.4
+    y = (PH - 2 * ch) / 2 + 8
+    s = folded_cut(43, y, cw, ch) + straight(115, y + ch, 135, y + ch)
+    return s + slit_sheet(145, y, 4 * cw, 2 * ch)
+
+def fold_half(w, h):
+    """Doblar a lo largo hacia atrás: lo impreso queda por fuera."""
+    x, y = (PW - w) / 2 - 8, 40
+    s = slit_sheet(x, y, w, h)
+    s += line(x - 8, y + h / 2, x + w + 8, y + h / 2, 'fold')
+    s += curved(x + w + 6, y + h - 8, x + w + 6, y + 10, bend=0.6)
+    s += straight(x + w / 2, y + h + 8, x + w / 2, y + h + 26)
+    yy = y + h + 36
+    return s + rect(x + 5, yy - 5, w, h / 2, 'back') + sheet(x, yy, w, h / 2, 4, 1, creases=False)
+
+def fold_push():
+    """Desde arriba: al empujar los extremos, la ranura se abre en rombo."""
+    y, d, m = 112, 30, PW / 2
+    L0, L1, R1, R0 = 38, 88, PW - 88, PW - 38
+    s = ''
+    for p, q in ((L0, L1), (R1, R0)):
+        s += edge([(p, y - 2), (q, y - 2)]) + edge([(p, y + 2), (q, y + 2)])
+    s += poly([(L1, y), (m, y - d), (R1, y), (m, y + d)], 'paper')
+    s += straight(m, y - d - 6, m, y - d - 28) + straight(m, y + d + 6, m, y + d + 28)
+    return s + straight(8, y, 30, y) + straight(PW - 8, y, PW - 30, y)
+
+def fold_cross():
+    """Rombo cerrado del todo: cuatro hojas en cruz alrededor del lomo."""
+    x, y, n = PW / 2, 108, 60
+    s = edge([(x - n, y), (x + n, y)], 5) + edge([(x, y - n), (x, y + n)], 5) + dot(x, y)
+    return s + straight(28, y, 70, y) + straight(PW - 28, y, PW - 70, y)
+
+def fold_fan():
+    """Las cuatro hojas giran alrededor del lomo y se cierran en librito."""
+    cx, cy, r = PW / 2, 74, 92
+    s = ''
+    for a in (-6, 58, 122, 186):
+        t = math.radians(a)
+        s += edge([(cx, cy), (cx + r * math.cos(t), cy + r * math.sin(t))], 5)
+    s += dot(cx, cy)
+    s += curved(cx + r + 12, cy + 6, cx + 62, cy + r + 8, bend=-0.3)
+    return s + curved(cx - r - 12, cy + 6, cx - 62, cy + r + 8, bend=0.3)
+
+def fold_steps(landscape=False):
+    big, small = ((232, 82), (220, 78)) if landscape else ((178, 126), (116, 82))
+    return [fold_creases(*big), fold_slit(landscape), fold_half(*small),
+            fold_push(), fold_cross(), fold_fan()]
+
 # --- 8 páginas -------------------------------------------------------------
-steps8 = [p_fold_long(), p_creases(), p_slit(), p_open_slit(), p_push(), p_cross(), p_booklet()]
+steps8 = fold_steps() + [p_booklet()]
 compose(steps8, 'instr-8p.svg')
 
 # --- 8 páginas a doble cara ------------------------------------------------
+def p_duplex():
+    """Cara A y cara B: la hoja se voltea de lado, como al pasar una página
+    (en la impresora, "borde corto"), para que la 2 caiga detrás de la 1."""
+    w, h = 102, 72
+    x1, x2, y = 22, PW - 102 - 22, (PH - h) / 2 + 16
+    s = sheet(x1, y, w, h, 4, 2, creases=False) + sheet(x2, y, w, h, 4, 2, 'back', creases=False)
+    s += line(PW / 2, y - 14, PW / 2, y + h + 14)
+    a, b, t = x1 + w / 2, x2 + w / 2, y - 12
+    return s + path(f'M{a:.1f},{t:.1f} C{a:.1f},{t - 46:.1f} {b:.1f},{t - 46:.1f} {b:.1f},{t:.1f}', 'arrow')
+
 compose([p_duplex()] + steps8, 'instr-8x2p.svg')
 
 # --- 16 páginas ------------------------------------------------------------
-def p16_cut():
-    w, h = 176, 140
-    x, y = (PW - w) / 2, (PH - h) / 2 + 4
-    s = sheet(x, y, w, h, 4, 4, creases=False)
+def p16_sheet(x, y, w, h, creases=False):
+    """Los tres cortes, en serpiente: dos desde arriba y uno desde abajo."""
     cw, ch = w / 4, h / 4
-    s += line(x + cw, y, x + cw, y + 3 * ch, 'cut')
-    s += line(x + 2 * cw, y + ch, x + 2 * cw, y + h, 'cut')
-    s += line(x + 3 * cw, y, x + 3 * cw, y + 3 * ch, 'cut')
-    s += scissors(x + cw, y - 14, 90, 0.8)
-    s += scissors(x + 2 * cw, y + h + 13, -90, 0.75)
-    s += scissors(x + 3 * cw, y - 14, 90, 0.8)
+    s = sheet(x, y, w, h, 4, 4, creases=creases)
+    for c, r in ((1, 0), (2, 1), (3, 0)):
+        s += line(x + c * cw, y + r * ch, x + c * cw, y + (r + 3) * ch, 'cut')
     return s
 
-def zz(pts):
-    return polyline(pts, 'paper').replace('class="paper"', 'fill="none" stroke="#333" stroke-width="2.6" stroke-linejoin="round"')
+def p16_creases():
+    w, h = 176, 124
+    x, y = (PW - w) / 2 - 8, (PH - h) / 2 + 14
+    s = sheet(x, y, w, h, 4, 4)
+    for i in range(1, 4):
+        xx, yy = x + w * i / 4, y + h * i / 4
+        s += curved(xx - 17, y - 8, xx + 17, y - 8, bend=-0.5)
+        s += curved(x + w + 8, yy - 12, x + w + 8, yy + 12, bend=-0.6)
+    return s
+
+def p16_cut():
+    w, h = 176, 124
+    x, y = (PW - w) / 2, (PH - h) / 2 + 2
+    s = p16_sheet(x, y, w, h)
+    for c in (1, 3): s += scissors(x + c * w / 4, y - 17, 90, 0.85)
+    return s + scissors(x + w / 2, y + h + 17, -90, 0.85)
+
+def accordion(pts, dx, dy, w=4):
+    """Acordeón de canto; la banda gris marca el reverso sin imprimir."""
+    back = ' '.join(f'{x + dx:.1f},{y + dy:.1f}' for x, y in pts)
+    return (f'<polyline points="{back}" fill="none" stroke="#bdbdbd" stroke-width="5" stroke-linejoin="round"/>'
+            + edge(pts, w))
 
 def p16_hfold():
-    """Plegar en acordeón por las líneas horizontales (perfil en zigzag a la derecha)."""
-    w, h = 140, 124
-    x, y = 34, (PH - h) / 2 + 12
-    cw, ch = w / 4, h / 4
-    s = rect(x, y, w, h, 'paper')
-    for c in range(1, 4): s += line(x + c * cw, y, x + c * cw, y + h, 'cell')
-    s += line(x + cw, y, x + cw, y + 3 * ch, 'paper') + line(x + 2 * cw, y + ch, x + 2 * cw, y + h, 'paper')
-    s += line(x + 3 * cw, y, x + 3 * cw, y + 3 * ch, 'paper')
-    for r in range(1, 4): s += line(x - 6, y + r * ch, x + w + 6, y + r * ch, 'fold')
-    zx = x + w + 30
-    s += zz([(zx + (0 if i % 2 == 0 else 26), y + i * ch) for i in range(5)])
-    s += straight(zx + 13, y - 26, zx + 13, y - 6) + straight(zx + 13, y + h + 26, zx + 13, y + h + 6)
-    return s
+    """Acordeón por las líneas horizontales. De perfil, lo impreso mira a la izquierda."""
+    w, h = 158, 112
+    x, y = 26, (PH - h) / 2 + 10
+    s = p16_sheet(x, y, w, h)
+    for r in range(1, 4): s += line(x - 8, y + r * h / 4, x + w + 8, y + r * h / 4)
+    zx = x + w + 32
+    s += accordion([(zx + 26 * (i % 2), y + i * h / 4) for i in range(5)], 5, 0)
+    return s + straight(zx + 13, y - 28, zx + 13, y - 6) + straight(zx + 13, y + h + 28, zx + 13, y + h + 6)
 
 def p16_vfold():
-    """Queda una tira de 4 celdas: plegarla en acordeón por las líneas verticales."""
-    w, h = 176, 46
-    x, y = (PW - w) / 2, 62
+    """Queda una tira con el reverso por fuera; acordeón por las líneas verticales."""
+    w, h = 176, 31
+    x, y = (PW - w) / 2, 64
     s = ''
     for i in range(3, 0, -1): s += rect(x + i * 3, y + i * 3, w, h, 'paper')
-    s += rect(x, y, w, h, 'paper')
-    for c in range(1, 4): s += line(x + c * w / 4, y - 6, x + c * w / 4, y + h + 6, 'fold')
-    zy = y + h + 40
-    s += zz([(x + i * w / 4, zy + (0 if i % 2 == 0 else 26)) for i in range(5)])
-    s += straight(x - 30, zy + 13, x - 8, zy + 13) + straight(x + w + 30, zy + 13, x + w + 8, zy + 13)
-    return s
+    s += sheet(x, y, w, h, 4, 1, 'back', creases=False)
+    for c in range(1, 4): s += line(x + c * w / 4, y - 8, x + c * w / 4, y + h + 16)
+    zy = y + h + 44
+    s += edge([(x + i * w / 4, zy + 26 * (1 - i % 2)) for i in range(5)], 7)
+    return s + straight(x - 34, zy + 13, x - 10, zy + 13) + straight(x + w + 34, zy + 13, x + w + 10, zy + 13)
 
-compose([p16_cut(), p16_hfold(), p16_vfold(), p_booklet()], 'instr-16p.svg')
+def p16_cover():
+    """Desde arriba: la portada queda dentro; se gira alrededor del lomo hasta el
+    otro lado del taco, para que quede por fuera."""
+    cx, cy, n = PW / 2, 114, 96
+    s = ''
+    for i in range(-3, 4): s += edge([(cx, cy), (cx + 10, cy + i * 4.5), (cx + n, cy + i * 4.5)], 2.6)
+    for k in (-1, 1):
+        s += path(f'M{cx},{cy} L{cx + 12},{cy + k * 25} L{cx + n},{cy + k * 25}', 'fold')
+    s += edge([(cx, cy), (cx - n, cy)], 5) + dot(cx, cy)
+    s += path(f'M{cx + 44},{cy - 38} C{cx + 10},{cy - 74} {cx - 58},{cy - 66} {cx - 68},{cy - 12}', 'arrow')
+    return s + path(f'M{cx - 68},{cy + 12} C{cx - 58},{cy + 66} {cx + 10},{cy + 74} {cx + 44},{cy + 38}', 'arrow')
+
+compose([p16_creases(), p16_cut(), p16_hfold(), p16_vfold(), p16_cover(), p_booklet()], 'instr-16p.svg')
 
 # --- 14 páginas apaisadas --------------------------------------------------
+def p14_strip(x, y, w, h, glue_col):
+    return (sheet(x, y, w, h, 4, 2, creases=False)
+            + glue_cell(x + glue_col * w / 4, y, w / 4, h / 2))
+
 def p14_cut():
-    w, h = 190, 140
-    x, y = (PW - w) / 2, (PH - h) / 2 + 12
-    s = sheet(x, y, w, h, 4, 4, creases=False, hatch=((1, 0), (0, 2)))
+    w, h = 200, 142
+    x, y = (PW - w) / 2 + 8, (PH - h) / 2 + 12
+    s = p14_strip(x, y, w, h / 2, 1) + p14_strip(x, y + h / 2, w, h / 2, 0)
     s += line(x - 6, y + h / 2, x + w + 6, y + h / 2, 'cut')
-    s += scissors(x - 20, y + h / 2, 0, 0.95)
-    return s
+    return s + scissors(x - 22, y + h / 2, 0, 0.95)
 
 def p14_split():
-    w, h = 190, 64
-    x = (PW - w) / 2
-    s = sheet(x, 46, w, h, 4, 2, creases=False, hatch=((1, 0),))
-    s += sheet(x, 126, w, h, 4, 2, creases=False, hatch=((0, 0),))
-    s += straight(PW / 2 - 40, 118, PW / 2 - 40, 112, 'arrow') if False else ''
-    s += straight(x + w + 14, 92, x + w + 14, 70) + straight(x + w + 14, 144, x + w + 14, 166)
-    return s
+    w, h = 200, 71
+    x = (PW - w) / 2 - 10
+    s = p14_strip(x, 42, w, h, 1) + p14_strip(x, 129, w, h, 0)
+    return s + straight(x + w + 18, 88, x + w + 18, 64) + straight(x + w + 18, 154, x + w + 18, 178)
 
-def p14_mini():
-    # cada tira se dobla como un fanzine de 8: pliegue, ranura, cruz (resumen)
+compose([p14_cut(), p14_split()] + [x2(p) for p in fold_steps(landscape=True)]
+        + [p_glue(82, 58), p_thick(124, 88)], 'instr-14p.svg')
+
+# --- Pegables y anillables (cada A4 es un fanzine de 8 páginas) --------------
+def batch_sheets(glued=False):
+    """Varios A4 impresos: cada uno se dobla como un fanzine de 8 páginas."""
+    w, h, x, y, n = 112, 79, 22, 66, 3
     s = ''
-    w, h = 110, 44
-    x, y = 24, 70
-    s += sheet(x, y, w, h, 4, 2, creases=True, hatch=((1, 0),))
-    s += line(x + w / 4, y + h / 2, x + 3 * w / 4, y + h / 2, 'cut')
-    s += straight(x + w + 10, y + h / 2, x + w + 36, y + h / 2)
-    # cruz pequeña apaisada
-    cx, cy, a, t = x + w + 88, y + h / 2, 34, 22
-    s += rect(cx - t / 2, cy - a - t / 2, t, a, 'paper') + rect(cx - t / 2, cy + t / 2, t, a, 'back')
-    s += rect(cx - a - t / 2, cy - t / 2, a, t, 'back') + rect(cx + t / 2, cy - t / 2, a, t, 'paper')
-    s += rect(cx - t / 2, cy - t / 2, t, t, 'dark')
-    # x2: dos tiras apiladas
-    s += sheet(x + 4, y + 86, w, h, 4, 2, creases=True, hatch=((0, 0),))
-    s += line(x + 4 + w / 4, y + 86 + h / 2, x + 4 + 3 * w / 4, y + 86 + h / 2, 'cut')
-    s += straight(x + w + 14, y + 86 + h / 2, x + w + 40, y + 86 + h / 2)
-    cy2 = y + 86 + h / 2
-    s += rect(cx - t / 2, cy2 - t / 2 - 18, t, 18, 'paper') + rect(cx - t / 2, cy2 + t / 2, t, 18, 'back')
-    s += rect(cx - a - t / 2, cy2 - t / 2, a, t, 'back') + rect(cx + t / 2, cy2 - t / 2, a, t, 'paper')
-    s += rect(cx - t / 2, cy2 - t / 2, t, t, 'dark')
-    return s
-
-def p14_glue():
-    w, h = 74, 54
-    y = 80
-    s = booklet(20, y, w, h, 'hatch', layers=3)
-    s += booklet(PW - w - 32, y, w, h, 'hatch', layers=3)
-    s += glue(PW / 2 - 4, y - 18, 1.0)
-    s += straight(20 + w + 14, y + h / 2, PW - w - 42, y + h / 2, 'arrow2')
-    return s
-
-def p14_done():
-    w, h = 124, 84
-    x, y = (PW - w) / 2 - 8, (PH - h) / 2 + 4
-    s = ''
-    for i in range(7, 0, -1): s += rect(x + i * 2.6, y + i * 2.6, w, h, 'paper')
-    s += rect(x, y, w, h, 'paper') + line(x, y, x, y + h, 'cut')
-    return s
-
-def x2(svg):
-    """Marca de 'repetir con las dos tiras': dos tiras pequeñas apiladas en la esquina."""
-    b = ''
-    for i in (1, 0):
-        b += rect(46 + i * 6, 12 + i * 6, 38, 14, 'paper')
-        b += rect(46 + i * 6 + 9.5, 12 + i * 6, 9.5, 7, 'hatch')
-    return svg + b
-
-hs = ((1, 0),)
-compose([p14_cut(), p14_split(),
-         x2(p_fold_long(hatch=hs)), x2(p_creases(hatch=hs)), x2(p_slit()), x2(p_open_slit(hatch=hs)),
-         x2(p_push()), x2(p_cross()),
-         p14_glue(), p14_done()], 'instr-14p.svg')
-
-# --- Pegables --------------------------------------------------------------
-def pp_sheets():
-    s = ''
-    w, h = 120, 84
-    x, y = 28, 62
-    for i in range(2, -1, -1): s += sheet(x + i * 9, y + i * 9, w, h, 4, 2, creases=False)
-    s += straight(x + w + 30, y + h / 2 + 9, x + w + 62, y + h / 2 + 9)
-    bx = x + w + 74
-    for i in range(2, -1, -1): s += booklet(bx + i * 9, y + i * 9, 38, 54, 'paper', layers=1)
+    for i in range(n - 1, -1, -1): s += sheet(x + i * 8, y + i * 8, w, h, 4, 2, creases=False)
+    if glued: s += glue_cell(x + w / 4, y, w / 4, h / 2)
+    s += straight(x + w + 24, y + h / 2 + 8, x + w + 46, y + h / 2 + 8)
+    for i in range(n - 1, -1, -1): s += booklet(x + w + 56 + i * 13, y + i * 13, 38, 54, layers=1)
     return s
 
 def pp_glue():
-    """Vista de canto: los librillos en fila, con las caras rayadas enfrentadas,
-    cola entre ellos y flechas que los juntan."""
-    bw, bh, gap = 34, 112, 40
-    n = 3
+    """De canto: los librillos en fila, con las caras de pegado enfrentadas."""
+    bw, bh, gap, n = 34, 112, 40, 3
     total = n * bw + (n - 1) * gap
     x0, y = (PW - total) / 2, 62
     s = ''
     for k in range(n):
         x = x0 + k * (bw + gap)
         s += rect(x, y, bw, bh, 'paper')
-        for i in range(1, 5):
-            xx = x + i * bw / 5
-            s += line(xx, y + 4, xx, y + bh - 4, 'cell')
-        if k > 0: s += rect(x, y, 7, bh, 'hatch')
-        if k < n - 1: s += rect(x + bw - 7, y, 7, bh, 'hatch')
-    for k in range(n - 1):
-        gx = x0 + k * (bw + gap) + bw + gap / 2
-        s += glue(gx, y + bh / 2, 0.9)
+        for i in range(1, 5): s += line(x + i * bw / 5, y + 4, x + i * bw / 5, y + bh - 4, 'cell')
+        if k > 0: s += rect(x, y, 7, bh, 'back')
+        if k < n - 1:
+            s += rect(x + bw - 7, y, 7, bh, 'back') + glue(x + bw + gap / 2, y + bh / 2, 0.9)
     s += straight(x0 - 30, y + bh / 2, x0 - 6, y + bh / 2)
-    s += straight(x0 + total + 30, y + bh / 2, x0 + total + 6, y + bh / 2)
-    return s
+    return s + straight(x0 + total + 30, y + bh / 2, x0 + total + 6, y + bh / 2)
 
-def pp_marks():
-    # contraportada de uno y portada del siguiente, con la misma marca, cara a cara
-    w, h = 82, 112
-    s = booklet(24, 66, w, h, 'paper', layers=2)
-    s += rect(24, 66, w, h, 'hatch')
-    s += f'<circle cx="{24 + w/2}" cy="{66 + h/2}" r="18" class="mark"/><circle cx="{24 + w/2}" cy="{66 + h/2}" r="4" class="ink"/>'
-    s += booklet(PW - w - 34, 66, w, h, 'paper', layers=2)
-    s += rect(PW - w - 34, 66, w, h, 'hatch')
-    s += f'<circle cx="{PW - w/2 - 34}" cy="{66 + h/2}" r="18" class="mark"/><circle cx="{PW - w/2 - 34}" cy="{66 + h/2}" r="4" class="ink"/>'
-    s += glue(PW / 2 - 4, 60, 1.0)
-    s += straight(24 + w + 14, 122, PW - w - 44, 122, 'arrow2')
-    return s
+compose([batch_sheets(glued=True), p_glue(), pp_glue(), p_thick()], 'instr-pegables.svg')
 
-def pp_done():
-    w, h = 82, 116
-    x, y = (PW - w) / 2 - 14, (PH - h) / 2 + 2
-    s = ''
-    for i in range(10, 0, -1): s += rect(x + i * 2.6, y + i * 2.6, w, h, 'paper')
-    s += rect(x, y, w, h, 'paper') + line(x, y, x, y + h, 'cut')
-    return s
-
-compose([pp_sheets(), pp_marks(), pp_glue(), pp_done()], 'instr-pegables.svg')
-
-# --- Anillables ------------------------------------------------------------
 def pa_holes():
     w, h = 82, 116
-    x, y = (PW - w) / 2 - 10, (PH - h) / 2 + 4
+    x, y = (PW - w) / 2 - 2, (PH - h) / 2 - 2
     s = ''
-    for i in range(4, 0, -1): s += rect(x + i * 6, y + i * 6, w, h, 'paper')
-    s += rect(x, y, w, h, 'paper') + line(x, y, x, y + h, 'cut')
+    for i in range(3, -1, -1): s += rect(x + i * 7, y + i * 7, w, h, 'paper')
+    s += line(x, y, x, y + h, 'cut')
     for k in range(4):
-        hy = y + 18 + k * (h - 36) / 3
-        s += f'<circle cx="{x + 12}" cy="{hy:.1f}" r="4.5" class="hole"/>'
-    s += straight(x - 40, y + h / 2, x - 8, y + h / 2)
-    return s
+        s += f'<circle cx="{x + 12}" cy="{y + 18 + k * (h - 36) / 3:.1f}" r="4.5" class="hole"/>'
+    return s + straight(x - 40, y + h / 2, x - 8, y + h / 2)
 
 def pa_rings():
     w, h = 82, 116
-    x, y = (PW - w) / 2 - 4, (PH - h) / 2 + 4
-    s = ''
-    for i in range(6, 0, -1): s += rect(x + i * 3, y + i * 3, w, h, 'paper')
-    s += rect(x, y, w, h, 'paper') + line(x, y, x, y + h, 'cut')
+    x, y = (PW - w) / 2 - 14, (PH - h) / 2 + 2
+    s = p_thick(w, h)
     for k in range(4):
-        hy = y + 18 + k * (h - 36) / 3
-        s += f'<ellipse cx="{x + 8}" cy="{hy:.1f}" rx="16" ry="9" class="ring"/>'
+        s += f'<ellipse cx="{x + 4}" cy="{y + 18 + k * (h - 36) / 3:.1f}" rx="16" ry="8" class="ring"/>'
     return s
 
-compose([pp_sheets(), pa_holes(), pa_rings()], 'instr-anillables.svg')
+compose([batch_sheets(), pa_holes(), pa_rings()], 'instr-anillables.svg')
 
 # --- 26 páginas mini -------------------------------------------------------
 # Tira de 8 x 2 celdas. Rayado = cara escondida; gris con gota = cara de pegado.
@@ -480,11 +434,6 @@ def mini_split(g):
     s = mini_strip(x, 42, w, h, g[0]) + mini_strip(x, 129, w, h, g[1])
     s += straight(x + w + 18, 88, x + w + 18, 64) + straight(x + w + 18, 154, x + w + 18, 178)
     return s
-
-def mini_x2(svg):
-    """Marca de 'repetir con las dos tiras'."""
-    b = ''.join(rect(46 + i * 6, 12 + i * 6, 38, 14, 'paper') for i in (1, 0))
-    return svg + b
 
 def mini_creases():
     w, h = 232, 82
@@ -516,14 +465,7 @@ def mini_half():
     s += rect(x + 5, yy - 5, w, h / 2, 'back') + sheet(x, yy, w, h / 2, 8, 1, creases=False)
     return s
 
-# A partir de aquí la tira se ve desde arriba, de canto. "back" = lado de las
-# caras rayadas (arriba en el dibujo).
-def edge(pts, w=3):
-    return ('<polyline points="' + ' '.join(f'{x:.1f},{y:.1f}' for x, y in pts)
-            + f'" fill="none" stroke="#333" stroke-width="{w}" stroke-linejoin="round" stroke-linecap="round"/>')
-
-def dot(x, y): return f'<circle cx="{x:.1f}" cy="{y:.1f}" r="3.6" class="ink"/>'
-
+# A partir de aquí la tira se ve desde arriba, de canto. "hatch" = caras rayadas.
 def mini_push():
     """Al empujar los extremos se abren dos rombos (las zonas cortadas)."""
     y, d = 112, 19
@@ -566,16 +508,8 @@ def mini_fan():
     s += curved(cx - r - 12, cy + 6, cx - 52, cy + r + 14, bend=0.3)
     return s
 
-def mini_glue():
-    w, h = 74, 104
-    y = 74
-    s = booklet(28, y, w, h, 'back', layers=3) + booklet(PW - w - 38, y, w, h, 'back', layers=3)
-    s += glue(28 + w / 2, y + h / 2, 1.1) + glue(PW - w / 2 - 38, y + h / 2, 1.1)
-    s += straight(28 + w + 16, y + h / 2, PW - w - 46, y + h / 2, 'arrow2')
-    return s
-
 def mini_steps(g):
-    return [mini_cut(g), mini_split(g), mini_x2(mini_creases()), mini_x2(mini_slits()),
-            mini_x2(mini_half()), mini_x2(mini_push()), mini_x2(mini_star()), mini_x2(mini_fan())]
+    return [mini_cut(g), mini_split(g), x2(mini_creases()), x2(mini_slits()),
+            x2(mini_half()), x2(mini_push()), x2(mini_star()), x2(mini_fan())]
 
-compose(mini_steps((2, 5)) + [mini_glue(), pp_done()], 'instr-26p.svg')
+compose(mini_steps((2, 5)) + [p_glue(), p_thick()], 'instr-26p.svg')
