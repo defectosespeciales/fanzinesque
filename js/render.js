@@ -8,9 +8,10 @@
 window.FZ = window.FZ || {};
 
 (function () {
-  // Tamaño máximo de página entre todas las plantillas: lo usamos para reducir
+  // Tamaño máximo de página entre todas las plantillas y papeles (vertical 877 x 1240,
+  // apaisada en A3 1216 x 860): lo usamos para reducir
   // las fotos al cargarlas y no guardar en memoria 16 fotos de 12 Mpx.
-  const MAX_PAGE_W = 877;
+  const MAX_PAGE_W = 1216;
   const MAX_PAGE_H = 1240;
 
   function makeCanvas(w, h) {
@@ -68,7 +69,7 @@ window.FZ = window.FZ || {};
 
   /**
    * Carga una imagen y la reduce lo justo para cubrir la página más grande
-   * (877 x 1240) en modo "recorte". Devuelve un canvas.
+   * (MAX_PAGE_W x MAX_PAGE_H) en modo "recorte". Devuelve un canvas.
    */
   async function loadImage(file) {
     const bmp = await decodeFile(file);

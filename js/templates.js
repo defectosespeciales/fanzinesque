@@ -14,6 +14,10 @@
  *   cutLines: cortes principales, más visibles: [x1, y1, x2, y2] con el rótulo
  *             "CORTAR", o { line, width, halo, label: [x, y] | null }.
  *
+ * papers: tamaños de papel que se pueden descargar: { id, dpi, cellW, cellH }.
+ *         Sin cellW/cellH se descarga la misma imagen de la previsualización; con ellos,
+ *         la hoja se vuelve a componer con las celdas a ese tamaño (FZ.scaleTemplate).
+ *
  * Para añadir un formato nuevo basta con añadir una entrada a FZ.TEMPLATES.
  * Los textos visibles son getters que leen el idioma actual (js/i18n.js).
  */
@@ -185,6 +189,40 @@ window.FZ = window.FZ || {};
     lines: LINES_8
   }));
 
+  // A4 y A3 para los formatos de 4 x 4 celdas. El A3 se compone a 294 ppp, no a 300,
+  // por el mismo límite de píxeles de Safari en iPhone que el formato mini.
+  const A3_DPI = 4864 / (420 / 25.4);
+  const papersA4A3 = (a3CellW, a3CellH) => [
+    { id: 'a4', dpi: 300 },
+    { id: 'a3', dpi: A3_DPI, cellW: a3CellW, cellH: a3CellH }
+  ];
+  const PAPERS_PORTRAIT = papersA4A3(860, 1216);   // hoja de 3440 x 4864
+  const PAPERS_LANDSCAPE = papersA4A3(1216, 860);  // hoja de 4864 x 3440
+
+  /** Copia de una plantilla de una celda por página con las celdas a otro tamaño. */
+  FZ.scaleTemplate = (t, cellW, cellH) => {
+    const scaleSheet = (s) => {
+      const kx = cellW / s.cellW;
+      const ky = cellH / s.cellH;
+      const line = ([x1, y1, x2, y2]) => [x1 * kx, y1 * ky, x2 * kx, y2 * ky].map(Math.round);
+      return {
+        id: s.id,
+        label: s.label,
+        w: Math.round((s.w || SHEET_W) * kx),
+        h: Math.round((s.h || SHEET_H) * ky),
+        cellW, cellH,
+        cells: s.cells.map(([x, y, page, angle]) => [Math.round(x * kx), Math.round(y * ky), page, angle]),
+        lines: s.lines.map(line),
+        cutLines: s.cutLines && s.cutLines.map((c) => (Array.isArray(c) ? line(c) : {
+          ...c,
+          line: line(c.line),
+          label: c.label && [Math.round(c.label[0] * kx), Math.round(c.label[1] * ky)]
+        }))
+      };
+    };
+    return { pages: t.pages, gluePages: t.gluePages, pageW: cellW, pageH: cellH, sheets: t.sheets.map(scaleSheet) };
+  };
+
   FZ.SHEET_W = SHEET_W;
   FZ.SHEET_H = SHEET_H;
 
@@ -217,6 +255,7 @@ window.FZ = window.FZ || {};
       instructions: 'assets/instr-16p.svg',
       pages: 16,
       get tip() { return FZ.t('fmt.16p.tip'); },
+      papers: PAPERS_PORTRAIT,
       pageW: 620, pageH: 877,
       sheets: [sheet16(620, 877)]  // A4 vertical
     },
@@ -229,6 +268,7 @@ window.FZ = window.FZ || {};
       instructions: 'assets/instr-16p-apaisado.svg',
       pages: 16,
       get tip() { return FZ.t('fmt.16pl.tip'); },
+      papers: PAPERS_LANDSCAPE,
       pageW: 877, pageH: 620,
       sheets: [sheet16(877, 620)]  // A4 apaisado
     },
@@ -245,6 +285,7 @@ window.FZ = window.FZ || {};
         return { 1: FZ.t('page.cover'), 7: FZ.t('page.end1'), 8: FZ.t('page.start2'), 14: FZ.t('page.back') };
       },
       // Páginas apaisadas: cada celda es una página de 877 x 620 sin girar 90°.
+      papers: PAPERS_LANDSCAPE,
       pageW: 877, pageH: 620,
       // Textos impresos en las páginas rayadas de pegado (en el idioma elegido).
       get gluePages() {
@@ -278,7 +319,7 @@ window.FZ = window.FZ || {};
       instructions: 'assets/instr-26p.svg',
       // El mismo PNG sirve para los dos tamaños: solo cambia la resolución declarada.
       papers: [
-        { id: 'a3', dpi: MINI_SHEET_W / (420 / 25.4) },
+        { id: 'a3', recommended: true, dpi: MINI_SHEET_W / (420 / 25.4) },
         { id: 'a4', dpi: MINI_SHEET_W / (297 / 25.4) }
       ],
       pageW: MINI_W, pageH: MINI_H,
@@ -302,6 +343,7 @@ window.FZ = window.FZ || {};
       instructions: 'assets/instr-tete-beche.svg',
       pages: 14,
       get labels() { return pairLabels(); },
+      papers: PAPERS_PORTRAIT,
       pageW: A8_W, pageH: A8_H,
       get gluePages() { return { G: FZ.t('print.gTb') }; },
       sheets: [{
