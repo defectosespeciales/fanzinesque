@@ -252,8 +252,7 @@ def fold_steps(landscape=False):
             fold_push(), fold_cross(), fold_fan()]
 
 # --- 8 páginas -------------------------------------------------------------
-steps8 = fold_steps() + [p_booklet()]
-compose(steps8, 'instr-8p.svg')
+compose(fold_steps() + [p_booklet()], 'instr-8p.svg')
 
 # --- 8 páginas a doble cara ------------------------------------------------
 def p_duplex():
@@ -266,7 +265,31 @@ def p_duplex():
     a, b, t = x1 + w / 2, x2 + w / 2, y - 12
     return s + path(f'M{a:.1f},{t:.1f} C{a:.1f},{t - 46:.1f} {b:.1f},{t - 46:.1f} {b:.1f},{t:.1f}', 'arrow')
 
-compose([p_duplex()] + steps8, 'instr-8x2p.svg')
+def staples(x, y, h):
+    return ''.join(line(x + 9, yy - 9, x + 9, yy + 9, 'cut') for yy in (y + 30, y + h - 30))
+
+def p_staple(w=82, h=116):
+    """Dos grapas junto al lomo. Hacen falta porque, al abrir los pliegues, el
+    librito pasa a ser cuatro pliegos sueltos."""
+    x, y = (PW - w) / 2 + 4, (PH - h) / 2 + 4
+    s = booklet(x, y, w, h) + staples(x, y, h)
+    for yy in (y + 30, y + h - 30):
+        s += path(f'M{x - 48:.1f},{yy - 9:.1f} h-12 v18 h12', 'ring') + straight(x - 38, yy, x - 8, yy)
+    return s
+
+def p_open_folds(w=82, h=116):
+    """Cortar los pliegues que cierran las hojas: arriba (páginas 2-3 y 10-11) y
+    en el lado contrario al lomo (6-7 y 14-15)."""
+    x, y = (PW - w) / 2 + 4, (PH - h) / 2 - 4
+    s = booklet(x, y, w, h, layers=0) + staples(x, y, h)
+    s += line(x - 6, y, x + w + 8, y, 'cut') + line(x + w, y - 8, x + w, y + h + 6, 'cut')
+    return s + scissors(x - 24, y, 0, 0.95) + scissors(x + w, y + h + 24, -90, 0.95)
+
+def p_stapled(w=82, h=116):
+    x, y = (PW - w) / 2 - 12, (PH - h) / 2 - 2
+    return booklet(x, y, w, h, layers=7) + staples(x, y, h)
+
+compose([p_duplex()] + fold_steps() + [p_staple(), p_open_folds(), p_stapled()], 'instr-8x2p.svg')
 
 # --- 16 páginas ------------------------------------------------------------
 def p16_sheet(x, y, w, h, creases=False):
