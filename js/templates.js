@@ -43,36 +43,40 @@ window.FZ = window.FZ || {};
     [1721, 2479, 1785, 2479], [1753, 2479, 1753, 2447]
   ];
 
-  const LINES_16 = [
-    [0, 0, 40, 0], [0, 0, 0, 40],
-    [837, 0, 917, 0], [877, 0, 877, 40],
-    [1714, 0, 1794, 0], [1754, 0, 1754, 40],
-    [2591, 0, 2671, 0], [2631, 0, 2631, 40],
-    [3468, 0, 3507, 0], [3507, 0, 3507, 40],
-    [0, 620, 40, 620], [0, 580, 0, 660],
-    [837, 620, 917, 620], [877, 580, 877, 660],
-    [1714, 620, 1794, 620], [1754, 580, 1754, 660],
-    [2591, 620, 2671, 620], [2631, 580, 2631, 660],
-    [3468, 620, 3507, 620], [3507, 580, 3507, 660],
-    [0, 1240, 40, 1240], [0, 1200, 0, 1280],
-    [837, 1240, 917, 1240], [877, 1200, 877, 1280],
-    [1714, 1240, 1794, 1240], [1754, 1200, 1754, 1280],
-    [2591, 1240, 2671, 1240], [2631, 1200, 2631, 1280],
-    [3468, 1240, 3507, 1240], [3507, 1200, 3507, 1280],
-    [0, 1860, 40, 1860], [0, 1820, 0, 1900],
-    [837, 1860, 917, 1860], [877, 1820, 877, 1900],
-    [1714, 1860, 1794, 1860], [1754, 1820, 1754, 1900],
-    [2591, 1860, 2671, 1860], [2631, 1820, 2631, 1900],
-    [3468, 1860, 3507, 1860], [3507, 1820, 3507, 1900],
-    [0, 2479, 40, 2479], [0, 2440, 0, 2479],
-    [837, 2479, 917, 2479], [877, 2440, 877, 2479],
-    [1714, 2479, 1794, 2479], [1754, 2440, 1754, 2479],
-    [2591, 2479, 2671, 2479], [2631, 2440, 2631, 2479],
-    [3468, 2479, 3507, 2479], [3507, 2440, 3507, 2479],
-    [877, 0, 877, 1860],
-    [1754, 620, 1754, 2480],
-    [2631, 0, 2631, 1860]
-  ];
+  /**
+   * Hoja de 16 páginas (4 x 4 celdas), según la maqueta en papel:
+   *   15 14 13 12  (cabeza abajo)
+   *    8  9 10 11
+   *    7  6  5  4  (cabeza abajo)
+   *   16  1  2  3
+   * Tres cortes horizontales en serpiente dejan una tira seguida 16-1-2-…-15.
+   * La 16 da la vuelta al lomo y se pega por el dorso con la 15.
+   */
+  function sheet16(cellW, cellH) {
+    const w = cellW * 4;
+    const h = cellH * 4;
+    const rows = [[15, 14, 13, 12], [8, 9, 10, 11], [7, 6, 5, 4], [16, 1, 2, 3]];
+    const lines = [];
+    // Cruces de 40 px en todos los vértices.
+    for (let r = 0; r <= 4; r++) {
+      for (let c = 0; c <= 4; c++) {
+        const x = Math.min(w - 1, c * cellW);
+        const y = Math.min(h - 1, r * cellH);
+        lines.push([Math.max(0, x - 40), y, Math.min(w - 1, x + 40), y]);
+        lines.push([x, Math.max(0, y - 40), x, Math.min(h - 1, y + 40)]);
+      }
+    }
+    // Cortes: columnas 1-3, 2-4 y 1-3.
+    lines.push([0, cellH, cellW * 3, cellH]);
+    lines.push([cellW, cellH * 2, w, cellH * 2]);
+    lines.push([0, cellH * 3, cellW * 3, cellH * 3]);
+    return {
+      label: '',
+      w, h, cellW, cellH,
+      cells: rows.flatMap((row, r) => row.map((p, c) => [c * cellW, r * cellH, p, r % 2 ? 0 : 180])),
+      lines
+    };
+  }
 
   /**
    * Marcas de un fanzine clásico de 8 páginas (4 x 2 celdas) que ocupa una franja
@@ -212,20 +216,21 @@ window.FZ = window.FZ || {};
       icon: 'assets/f16p.png',
       instructions: 'assets/instr-16p.svg',
       pages: 16,
-      // Las celdas son de 877 x 620 (apaisadas); cada página vertical de 620 x 877
-      // se gira 90 o 270 grados para encajar.
+      get tip() { return FZ.t('fmt.16p.tip'); },
       pageW: 620, pageH: 877,
-      sheets: [{
-        label: '',
-        cellW: 877, cellH: 620,
-        cells: [
-          [0, 0, 2, 90], [877, 0, 9, 270], [1754, 0, 10, 90], [2631, 0, 1, 270],
-          [0, 620, 3, 90], [877, 620, 8, 270], [1754, 620, 11, 90], [2631, 620, 16, 270],
-          [0, 1240, 4, 90], [877, 1240, 7, 270], [1754, 1240, 12, 90], [2631, 1240, 15, 270],
-          [0, 1860, 5, 90], [877, 1860, 6, 270], [1754, 1860, 13, 90], [2631, 1860, 14, 270]
-        ],
-        lines: LINES_16
-      }]
+      sheets: [sheet16(620, 877)]  // A4 vertical
+    },
+
+    '16p-apaisado': {
+      id: '16p-apaisado',
+      get name() { return FZ.t('fmt.16pl.name'); },
+      get description() { return FZ.t('fmt.16pl.desc'); },
+      icon: 'assets/f16p.png',
+      instructions: 'assets/instr-16p-apaisado.svg',
+      pages: 16,
+      get tip() { return FZ.t('fmt.16pl.tip'); },
+      pageW: 877, pageH: 620,
+      sheets: [sheet16(877, 620)]  // A4 apaisado
     },
 
     '14p': {

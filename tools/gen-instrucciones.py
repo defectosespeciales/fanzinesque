@@ -291,31 +291,30 @@ def p_stapled(w=82, h=116):
 
 compose([p_duplex()] + fold_steps() + [p_staple(), p_open_folds(), p_stapled()], 'instr-8x2p.svg')
 
-# --- 16 páginas ------------------------------------------------------------
-def p16_sheet(x, y, w, h, creases=False):
-    """Los tres cortes, en serpiente: dos desde arriba y uno desde abajo."""
-    cw, ch = w / 4, h / 4
-    s = sheet(x, y, w, h, 4, 4, creases=creases)
-    for c, r in ((1, 0), (2, 1), (3, 0)):
-        s += line(x + c * cw, y + r * ch, x + c * cw, y + (r + 3) * ch, 'cut')
+# --- 16 páginas (vertical y apaisado) ----------------------------------------
+# Misma colocación en los dos: 15 14 13 12 / 8 9 10 11 / 7 6 5 4 / 16 1 2 3.
+def p16_sheet(x, y, w, h):
+    """Los tres cortes, en serpiente: dos desde la izquierda y uno desde la derecha."""
+    s = sheet(x, y, w, h, 4, 4, creases=False)
+    for r, c in ((1, 0), (2, 1), (3, 0)):
+        s += line(x + c * w / 4, y + r * h / 4, x + (c + 3) * w / 4, y + r * h / 4, 'cut')
     return s
 
-def p16_creases():
-    w, h = 176, 124
+def p16_creases(w, h):
     x, y = (PW - w) / 2 - 8, (PH - h) / 2 + 14
     s = sheet(x, y, w, h, 4, 4)
+    k = min(17, w / 8)
     for i in range(1, 4):
         xx, yy = x + w * i / 4, y + h * i / 4
-        s += curved(xx - 17, y - 8, xx + 17, y - 8, bend=-0.5)
+        s += curved(xx - k, y - 8, xx + k, y - 8, bend=-0.5)
         s += curved(x + w + 8, yy - 12, x + w + 8, yy + 12, bend=-0.6)
     return s
 
-def p16_cut():
-    w, h = 176, 124
+def p16_cut(w, h):
     x, y = (PW - w) / 2, (PH - h) / 2 + 2
     s = p16_sheet(x, y, w, h)
-    for c in (1, 3): s += scissors(x + c * w / 4, y - 17, 90, 0.85)
-    return s + scissors(x + w / 2, y + h + 17, -90, 0.85)
+    for r in (1, 3): s += scissors(x - 18, y + r * h / 4, 0, 0.85)
+    return s + scissors(x + w + 18, y + h / 2, 180, 0.85)
 
 def accordion(pts, dx, dy, w=4):
     """Acordeón de canto; la banda gris marca el reverso sin imprimir."""
@@ -323,31 +322,29 @@ def accordion(pts, dx, dy, w=4):
     return (f'<polyline points="{back}" fill="none" stroke="#bdbdbd" stroke-width="5" stroke-linejoin="round"/>'
             + edge(pts, w))
 
-def p16_hfold():
-    """Acordeón por las líneas horizontales. De perfil, lo impreso mira a la izquierda."""
-    w, h = 158, 112
-    x, y = 26, (PH - h) / 2 + 10
+def p16_vfold(w, h):
+    """Acordeón por las líneas verticales. De canto, lo impreso mira hacia arriba."""
+    x, y = (PW - w) / 2, (PH - h - 48) / 2 + 2
     s = p16_sheet(x, y, w, h)
-    for r in range(1, 4): s += line(x - 8, y + r * h / 4, x + w + 8, y + r * h / 4)
-    zx = x + w + 32
-    s += accordion([(zx + 26 * (i % 2), y + i * h / 4) for i in range(5)], 5, 0)
-    return s + straight(zx + 13, y - 28, zx + 13, y - 6) + straight(zx + 13, y + h + 28, zx + 13, y + h + 6)
+    for c in range(1, 4): s += line(x + c * w / 4, y - 7, x + c * w / 4, y + h + 7)
+    zy, d = y + h + 20, 22
+    s += accordion([(x + i * w / 4, zy + d * (i % 2)) for i in range(5)], 0, 5)
+    return s + straight(x - 36, zy + d / 2, x - 10, zy + d / 2) + straight(x + w + 36, zy + d / 2, x + w + 10, zy + d / 2)
 
-def p16_vfold():
-    """Queda una tira con el reverso por fuera; acordeón por las líneas verticales."""
-    w, h = 176, 31
-    x, y = (PW - w) / 2, 64
+def p16_hfold(w, h):
+    """Queda una columna con el reverso por fuera; acordeón por las líneas horizontales."""
+    x, y = 78, (PH - h) / 2 + 2
     s = ''
     for i in range(3, 0, -1): s += rect(x + i * 3, y + i * 3, w, h, 'paper')
-    s += sheet(x, y, w, h, 4, 1, 'back', creases=False)
-    for c in range(1, 4): s += line(x + c * w / 4, y - 8, x + c * w / 4, y + h + 16)
-    zy = y + h + 44
-    s += edge([(x + i * w / 4, zy + 26 * (1 - i % 2)) for i in range(5)], 7)
-    return s + straight(x - 34, zy + 13, x - 10, zy + 13) + straight(x + w + 34, zy + 13, x + w + 10, zy + 13)
+    s += sheet(x, y, w, h, 1, 4, 'back', creases=False)
+    for r in range(1, 4): s += line(x - 8, y + r * h / 4, x + w + 16, y + r * h / 4)
+    zx = x + w + 46
+    s += edge([(zx + 26 * (1 - i % 2), y + i * h / 4) for i in range(5)], 7)
+    return s + straight(zx + 13, y - 26, zx + 13, y - 4) + straight(zx + 13, y + h + 26, zx + 13, y + h + 4)
 
-def p16_cover():
-    """Desde arriba: la portada queda dentro; se gira alrededor del lomo hasta el
-    otro lado del taco, para que quede por fuera."""
+def p16_wrap():
+    """De canto: la 16 ha quedado delante de la portada; gira alrededor del lomo
+    hasta la parte de atrás del taco."""
     cx, cy, n = PW / 2, 114, 96
     s = ''
     for i in range(-3, 4): s += edge([(cx, cy), (cx + 10, cy + i * 4.5), (cx + n, cy + i * 4.5)], 2.6)
@@ -357,7 +354,23 @@ def p16_cover():
     s += path(f'M{cx + 44},{cy - 38} C{cx + 10},{cy - 74} {cx - 58},{cy - 66} {cx - 68},{cy - 12}', 'arrow')
     return s + path(f'M{cx - 68},{cy + 12} C{cx - 58},{cy + 66} {cx + 10},{cy + 74} {cx + 44},{cy + 38}', 'arrow')
 
-compose([p16_creases(), p16_cut(), p16_hfold(), p16_vfold(), p16_cover(), p_booklet()], 'instr-16p.svg')
+def p16_glue(w, h):
+    """Visto por detrás: el dorso de la 16 se pega sobre el dorso de la 15."""
+    x, y = PW / 2 - w, (PH - h) / 2 + 16
+    s = ''
+    for i in range(3, 0, -1): s += rect(x - i * 3.2, y + i * 3.2, w, h, 'paper')
+    s += rect(x, y, w, h, 'back') + rect(x + w, y, w, h, 'back')
+    s += line(x + w, y, x + w, y + h, 'cut')
+    s += glue(x + w / 2, y + h / 2, 1.1) + glue(x + 1.5 * w, y + h / 2, 1.1)
+    a, b, t = x + 1.5 * w, x + w / 2, y - 8
+    return s + path(f'M{a},{t} C{a},{t - 38} {b},{t - 38} {b},{t}', 'arrow')
+
+def p16_steps(big, small, column, page):
+    return [p16_creases(*big), p16_cut(*big), p16_vfold(*small), p16_hfold(*column),
+            p16_wrap(), p16_glue(*page), p_booklet(*page)]
+
+compose(p16_steps((108, 152), (96, 136), (38, 152), (74, 104)), 'instr-16p.svg')
+compose(p16_steps((176, 124), (170, 120), (48, 136), (110, 78)), 'instr-16p-apaisado.svg')
 
 # --- 14 páginas apaisadas --------------------------------------------------
 def p14_strip(x, y, w, h, glue_col):
