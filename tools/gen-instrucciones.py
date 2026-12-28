@@ -536,3 +536,83 @@ def mini_steps(g):
             x2(mini_half()), x2(mini_push()), x2(mini_star()), x2(mini_fan())]
 
 compose(mini_steps((2, 5)) + [p_glue(), p_thick()], 'instr-26p.svg')
+
+# --- Tête-bêche y dos-à-dos ---------------------------------------------------
+def head(x, y, up=True, s=1.0):
+    """Triángulo que señala hacia dónde queda la cabeza de la página."""
+    k = -1 if up else 1
+    return poly([(x - 9 * s, y - k * 7 * s), (x + 9 * s, y - k * 7 * s), (x, y + k * 8 * s)], 'ink')
+
+def tb_half(x, y, w, h):
+    return sheet(x, y, w, h, 4, 2, creases=False) + glue_cell(x + w / 4, y, w / 4, h / 2)
+
+def tb_cut():
+    w, h = 124, 175.4
+    x, y = (PW - w) / 2 + 10, (PH - h) / 2
+    s = tb_half(x, y, w, h / 2) + tb_half(x, y + h / 2, w, h / 2)
+    s += line(x - 6, y + h / 2, x + w + 6, y + h / 2, 'cut')
+    return s + scissors(x - 22, y + h / 2, 0, 0.95)
+
+def tb_split():
+    w, h = 120, 84.8
+    x = (PW - w) / 2 - 4
+    s = tb_half(x, 16, w, h) + tb_half(x, 119, w, h)
+    return s + straight(x + w + 20, 70, x + w + 20, 42) + straight(x + w + 20, 150, x + w + 20, 178)
+
+def pair_glue(flip):
+    """Las dos contraportadas. Con la segunda cabeza abajo (tête-bêche) los lomos
+    quedan enfrentados; con las dos derechas (dos-à-dos), en lados opuestos."""
+    w, h, y = 74, 104, 68
+    xa, xb = 40, PW - 40 - w
+    s = ''
+    for x, up in ((xa, True), (xb, not flip)):
+        s += rect(x, y, w, h, 'back') + glue(x + w / 2, y + h / 2, 1.1)
+        s += head(x + w / 2, y + (15 if up else h - 15), up)
+        spine = x + w if up else x
+        s += line(spine, y, spine, y + h, 'cut')
+    s += straight(xa + w + 10, y + h / 2, xb - 10, y + h / 2, 'arrow2')
+    if flip:  # el segundo se gira media vuelta antes de pegarlo
+        s += path(f'M{xb + 6},{y - 10} C{xb + 14},{y - 40} {xb + w - 14},{y - 40} {xb + w - 4},{y - 12}', 'arrow')
+    return s
+
+def tb_done():
+    """Se voltea de arriba abajo y aparece la otra portada, también derecha."""
+    w, h, y = 72, 102, 62
+    xa, xb = 34, PW - 46 - w
+    s = ''
+    for x in (xa, xb):
+        s += booklet(x, y, w, h, layers=5) + head(x + w / 2, y + 18)
+    s += dot(xa + w / 2, y + h / 2 + 6)
+    s += dot(xb + w / 2 - 8, y + h / 2 + 6) + dot(xb + w / 2 + 8, y + h / 2 + 6)
+    m = (xa + w + xb) / 2 + 6
+    return s + path(f'M{m - 10},{y + h - 12} C{m + 18},{y + h - 26} {m + 18},{y + 26} {m - 10},{y + 12}', 'arrow')
+
+compose([tb_cut(), tb_split()] + [x2(p) for p in fold_steps()] + [pair_glue(True), tb_done()],
+        'instr-tete-beche.svg')
+
+def dots(x, y, n):
+    """Un punto = fanzine 1; dos puntos = fanzine 2."""
+    return dot(x, y) if n == 1 else dot(x - 6, y) + dot(x + 6, y)
+
+def pair_sheets():
+    """Dos A4, uno por fanzine, cada uno con su cara de pegado."""
+    w, h, y = 112, 79.2, 76
+    s = ''
+    for n, x in ((1, 20), (2, PW - 20 - w)):
+        s += sheet(x, y, w, h, 4, 2, creases=False) + glue_cell(x + w / 4, y, w / 4, h / 2)
+        s += dots(x + w / 2, y + h + 18, n)
+    return s
+
+def dd_done():
+    """Se gira como al pasar una página y aparece la otra portada, también derecha."""
+    w, h, y = 72, 102, 78
+    xa, xb = 34, PW - 46 - w
+    s = ''
+    for x, n in ((xa, 1), (xb, 2)):
+        s += booklet(x, y, w, h, layers=5) + head(x + w / 2, y + 18) + dots(x + w / 2, y + h / 2 + 6, n)
+    a, b, t = xa + w / 2, xb + w / 2, y - 10
+    return s + path(f'M{a},{t} C{a},{t - 38} {b},{t - 38} {b},{t}', 'arrow')
+
+PAIR_FOLD = [pair_sheets()] + [x2(p) for p in fold_steps()]
+compose(PAIR_FOLD + [pair_glue(True), tb_done()], 'instr-tete-beche-7x10.svg')
+compose(PAIR_FOLD + [pair_glue(False), dd_done()], 'instr-dos-a-dos.svg')

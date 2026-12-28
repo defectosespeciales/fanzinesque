@@ -78,9 +78,9 @@ window.FZ = window.FZ || {};
    * Marcas de un fanzine clásico de 8 páginas (4 x 2 celdas) que ocupa una franja
    * de alto 2*cellH empezando en oy. Mismo estilo que LINES_8, a otra escala.
    */
-  function lines8Band(oy, cellW, cellH) {
+  function lines8Band(oy, cellW, cellH, sheetW = SHEET_W) {
     // La primera línea es la ranura central (corte).
-    return [[cellW, oy + cellH, cellW * 3, oy + cellH], ...foldMarks(oy, 4, cellW, cellH, SHEET_W)];
+    return [[cellW, oy + cellH, cellW * 3, oy + cellH], ...foldMarks(oy, 4, cellW, cellH, sheetW)];
   }
 
   /** Marcas de doblado de una franja de "cols" x 2 celdas que empieza en oy. */
@@ -151,7 +151,35 @@ window.FZ = window.FZ || {};
     };
   }
 
+  // ---------------------------------------------------------------------------
+  // A4 vertical con 4 x 4 celdas de 620 x 877 (tête-bêche de 5 x 7 cm).
+  // ---------------------------------------------------------------------------
+  const A8_W = 620;
+  const A8_H = 877;
+  const PORT_W = SHEET_H;  // 2480
+  const PORT_H = SHEET_W;  // 3508
+
+  /** Franja 4 x 2 de un fanzine clásico de 8 páginas; pages: qué va en cada posición. */
+  const band8 = (oy, w, h, pages) => [
+    ...[1, 8, 7, 6].map((p, c) => [c * w, oy, pages[p - 1], 180]),
+    ...[2, 3, 4, 5].map((p, c) => [c * w, oy + h, pages[p - 1], 0])
+  ];
+
   const range = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
+
+  // Dos fanzines de 7 páginas unidos por la contraportada (G = cara de pegado).
+  const PAIR = [[...range(1, 7), 'G'], [...range(8, 14), 'G']];
+  const pairLabels = () => ({
+    1: FZ.t('page.cover1'), 7: FZ.t('page.end1'), 8: FZ.t('page.cover2'), 14: FZ.t('page.end2')
+  });
+  /** Un A4 apaisado por fanzine, con la imposición del formato de 8 páginas. */
+  const pairSheets = () => PAIR.map((pages, i) => ({
+    id: String(i + 1),
+    get label() { return FZ.t('sheetN', { n: i + 1 }); },
+    cellW: 877, cellH: 1240,
+    cells: band8(0, 877, 1240, pages),
+    lines: LINES_8
+  }));
 
   FZ.SHEET_W = SHEET_W;
   FZ.SHEET_H = SHEET_H;
@@ -255,6 +283,64 @@ window.FZ = window.FZ || {};
         return { X: [], G1: FZ.t('print.gMini.1'), G2: FZ.t('print.gMini.2') };
       },
       sheets: [miniSheet([...range(1, 13), 'G1'], ['G2', ...range(14, 26)])]
+    },
+
+    // Tête-bêche: dos fanzines clásicos de 8 posiciones. La última de cada uno es la cara
+    // de pegado, y el segundo se pega cabeza abajo: así los dos lomos coinciden.
+    'tete-beche': {
+      id: 'tete-beche',
+      get name() { return FZ.t('fmt.tb.name'); },
+      get description() { return FZ.t('fmt.tb.desc'); },
+      get note() { return FZ.t('fmt.tb.note'); },
+      get tip() { return FZ.t('fmt.tb.tip'); },
+      icon: 'assets/ftete-beche.png',
+      instructions: 'assets/instr-tete-beche.svg',
+      pages: 14,
+      get labels() { return pairLabels(); },
+      pageW: A8_W, pageH: A8_H,
+      get gluePages() { return { G: FZ.t('print.gTb') }; },
+      sheets: [{
+        label: '',
+        w: PORT_W, h: PORT_H,
+        cellW: A8_W, cellH: A8_H,
+        cells: PAIR.flatMap((pages, i) => band8(i * 2 * A8_H, A8_W, A8_H, pages)),
+        lines: [...lines8Band(0, A8_W, A8_H, PORT_W), ...lines8Band(2 * A8_H, A8_W, A8_H, PORT_W)],
+        // El rótulo cae sobre la cara de pegado, para no tocar ninguna imagen.
+        cutLines: [{ line: [0, 2 * A8_H, PORT_W, 2 * A8_H], label: [A8_W + 40, 2 * A8_H + 12] }]
+      }]
+    },
+
+    // Los mismos dos fanzines a 7 x 10 cm: cada uno ocupa un A4, como el de 8 páginas.
+    // Pegados con uno cabeza abajo, los lomos coinciden (tête-bêche); pegados los dos
+    // derechos, los lomos quedan en lados opuestos (dos-à-dos).
+    'tete-beche-7x10': {
+      id: 'tete-beche-7x10',
+      get name() { return FZ.t('fmt.tb2.name'); },
+      get description() { return FZ.t('fmt.tb2.desc'); },
+      get note() { return FZ.t('fmt.tb2.note'); },
+      get tip() { return FZ.t('fmt.tb2.tip'); },
+      icon: 'assets/ftete-beche.png',
+      instructions: 'assets/instr-tete-beche-7x10.svg',
+      pages: 14,
+      get labels() { return pairLabels(); },
+      pageW: 877, pageH: 1240,
+      get gluePages() { return { G: FZ.t('print.gTb') }; },
+      sheets: pairSheets()
+    },
+
+    'dos-a-dos': {
+      id: 'dos-a-dos',
+      get name() { return FZ.t('fmt.dd.name'); },
+      get description() { return FZ.t('fmt.dd.desc'); },
+      get note() { return FZ.t('fmt.dd.note'); },
+      get tip() { return FZ.t('fmt.dd.tip'); },
+      icon: 'assets/fdos-a-dos.png',
+      instructions: 'assets/instr-dos-a-dos.svg',
+      pages: 14,
+      get labels() { return pairLabels(); },
+      pageW: 877, pageH: 1240,
+      get gluePages() { return { G: FZ.t('print.gDd') }; },
+      sheets: pairSheets()
     },
 
     '8x2p': {
