@@ -18,6 +18,9 @@
  *         Sin cellW/cellH se descarga la misma imagen de la previsualización; con ellos,
  *         la hoja se vuelve a componer con las celdas a ese tamaño (FZ.scaleTemplate).
  *
+ * variants / parent: una plantilla con "variants" (lista de ids) ofrece varias opciones dentro de
+ *         su apartado; las que llevan "parent" no tienen botón propio en el selector de formatos.
+ *
  * Para añadir un formato nuevo basta con añadir una entrada a FZ.TEMPLATES.
  * Los textos visibles son getters que leen el idioma actual (js/i18n.js).
  */
@@ -275,6 +278,8 @@ window.FZ = window.FZ || {};
 
     '14p': {
       id: '14p',
+      variants: ['14p', '2x8p-apaisado'],
+      get variantLabel() { return FZ.t('variant.14p'); },
       get name() { return FZ.t('fmt.14p.name'); },
       get description() { return FZ.t('fmt.14p.desc'); },
       icon: 'assets/f14p.png',
@@ -304,6 +309,31 @@ window.FZ = window.FZ || {};
         ],
         lines: [...lines8Band(0, 877, 620), ...lines8Band(1240, 877, 620)],
         cutLines: [[0, 1240, SHEET_W, 1240]]
+      }]
+    },
+
+    // Opción del apartado de 14 páginas apaisadas: las mismas 8 páginas repetidas en las dos
+    // mitades de la hoja. Salen dos fanzines iguales e independientes, sin caras de pegado.
+    '2x8p-apaisado': {
+      id: '2x8p-apaisado',
+      parent: '14p',
+      get variantLabel() { return FZ.t('variant.2x8p'); },
+      get name() { return FZ.t('fmt.2x8pl.name'); },
+      get description() { return FZ.t('fmt.2x8pl.desc'); },
+      get note() { return FZ.t('fmt.2x8pl.note'); },
+      get tip() { return FZ.t('fmt.2x8pl.tip'); },
+      icon: 'assets/f14p.png',
+      instructions: 'assets/instr-2x8p-apaisado.svg',
+      pages: 8,
+      papers: PAPERS_LANDSCAPE,
+      pageW: 877, pageH: 620,
+      sheets: [{
+        label: '',
+        cellW: 877, cellH: 620,
+        cells: [0, 1240].flatMap((oy) => band8(oy, 877, 620, range(1, 8))),
+        lines: [...lines8Band(0, 877, 620), ...lines8Band(1240, 877, 620)],
+        // Sin rótulo: aquí no hay caras de pegado y taparía una imagen.
+        cutLines: [{ line: [0, 1240, SHEET_W, 1240], width: 5, halo: 9, label: null }]
       }]
     },
 

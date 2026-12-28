@@ -393,6 +393,28 @@ def p14_split():
 compose([p14_cut(), p14_split()] + [x2(p) for p in fold_steps(landscape=True)]
         + [p_glue(82, 58), p_thick(124, 88)], 'instr-14p.svg')
 
+# --- Dos fanzines iguales de 8 páginas apaisadas ------------------------------
+def p2x8_cut():
+    w, h = 200, 142
+    x, y = (PW - w) / 2 + 8, (PH - h) / 2 + 12
+    s = ''.join(sheet(x, y + i * h / 2, w, h / 2, 4, 2, creases=False) for i in (0, 1))
+    s += line(x - 6, y + h / 2, x + w + 6, y + h / 2, 'cut')
+    return s + scissors(x - 22, y + h / 2, 0, 0.95)
+
+def p2x8_split():
+    w, h = 200, 71
+    x = (PW - w) / 2 - 10
+    s = sheet(x, 42, w, h, 4, 2, creases=False) + sheet(x, 129, w, h, 4, 2, creases=False)
+    return s + straight(x + w + 18, 88, x + w + 18, 64) + straight(x + w + 18, 154, x + w + 18, 178)
+
+def p2x8_done(w=96, h=68):
+    """Dos libritos sueltos: no se pegan."""
+    y = (PH - h) / 2 + 6
+    return booklet(28, y, w, h) + booklet(PW - w - 38, y, w, h)
+
+compose([p2x8_cut(), p2x8_split()] + [x2(p) for p in fold_steps(landscape=True)]
+        + [p2x8_done()], 'instr-2x8p-apaisado.svg')
+
 # --- Pegables y anillables (cada A4 es un fanzine de 8 páginas) --------------
 def batch_sheets(glued=False):
     """Varios A4 impresos: cada uno se dobla como un fanzine de 8 páginas."""
