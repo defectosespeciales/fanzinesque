@@ -137,11 +137,11 @@ window.FZ = window.FZ || {};
   }
 
   /**
-   * Monta una hoja A4 (3508 x 2480) a partir de las páginas ya compuestas.
+   * Monta una hoja (A4 de 3508 x 2480 salvo que indique otro tamaño) a partir de las páginas ya compuestas.
    * pages: array indexado desde 1 con un canvas por página.
    */
   function renderSheet(sheet, pages) {
-    const canvas = makeCanvas(FZ.SHEET_W, FZ.SHEET_H);
+    const canvas = makeCanvas(sheet.w || FZ.SHEET_W, sheet.h || FZ.SHEET_H);
     const ctx = canvas.getContext('2d');
     ctx.fillStyle = '#ffffff';
     ctx.fillRect(0, 0, canvas.width, canvas.height);
@@ -166,13 +166,29 @@ window.FZ = window.FZ || {};
     ctx.save();
     ctx.strokeStyle = '#000000';
     ctx.fillStyle = '#000000';
-    ctx.lineWidth = 5;
     ctx.setLineDash([36, 16]);
-    for (const [x1, y1, x2, y2] of lines) {
+    for (const cut of lines) {
+      const [x1, y1, x2, y2] = cut.line || cut;
+      // Por defecto el rótulo va debajo de la línea, a la izquierda.
+      const at = cut.label === undefined ? [x1 + 40, y1 + 12] : cut.label;
+      if (cut.halo) {
+        // Fondo blanco para que el corte se vea también sobre imágenes oscuras.
+        ctx.save();
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = cut.halo;
+        ctx.setLineDash([]);
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2, y2);
+        ctx.stroke();
+        ctx.restore();
+      }
+      ctx.lineWidth = cut.width || 5;
       ctx.beginPath();
       ctx.moveTo(x1, y1);
       ctx.lineTo(x2, y2);
       ctx.stroke();
+      if (!at) continue;
       ctx.font = 'bold 44px "Segoe UI Symbol", "Apple Symbols", "DejaVu Sans", sans-serif';
       ctx.textBaseline = 'middle';
       ctx.textAlign = 'left';
@@ -180,17 +196,17 @@ window.FZ = window.FZ || {};
       const w = ctx.measureText(label).width;
       ctx.save();
       ctx.fillStyle = '#ffffff';
-      // Debajo de la línea, dentro de la página rayada: no toca la imagen de arriba.
-      ctx.fillRect(x1 + 40, y1 + 12, w + 20, 52);
+      // Dentro de una página rayada: no toca ninguna imagen.
+      ctx.fillRect(at[0], at[1], w + 20, 52);
       ctx.restore();
-      ctx.fillText(label, x1 + 50, y1 + 38);
+      ctx.fillText(label, at[0] + 10, at[1] + 26);
     }
     ctx.restore();
   }
 
   /**
    * Página de pegado rayada (para formatos que unen dos minifanzines).
-   * lines: textos que se escriben en el centro.
+   * lines: textos que se escriben en el centro (vacío = solo rayas).
    */
   function renderHatchedGluePage(w, h, lines) {
     const c = makeCanvas(w, h);
@@ -207,6 +223,7 @@ window.FZ = window.FZ || {};
       ctx.stroke();
     }
     ctx.restore();
+    if (!lines.length) return c;
 
     const size = Math.round(Math.min(w, h) * 0.075);
     ctx.font = `bold ${size}px "Courier New", Courier, monospace`;

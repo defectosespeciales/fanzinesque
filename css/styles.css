@@ -84,6 +84,7 @@ a { color: #111; }
 
 .hint { font-size: 12px; color: #666; }
 
+.tip[hidden] { display: none; }
 .modes { margin: 16px 0; border: 1px solid #ccc; border-radius: 6px; padding: 10px 14px; }
 .modes label { display: block; margin: 4px 0; }
 .modes legend { padding: 0 4px; }

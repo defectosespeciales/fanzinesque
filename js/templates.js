@@ -10,6 +10,10 @@
  *           dentro de la celda de cellW x cellH que empieza en (x, y).
  *   lines:  [x1, y1, x2, y2]        -> marcas de corte y doblado (discontinuas).
  *
+ * Una hoja puede llevar su propio tamaño (w x h); si no, es SHEET_W x SHEET_H.
+ *   cutLines: cortes principales, más visibles: [x1, y1, x2, y2] con el rótulo
+ *             "CORTAR", o { line, width, halo, label: [x, y] | null }.
+ *
  * Para añadir un formato nuevo basta con añadir una entrada a FZ.TEMPLATES.
  * Los textos visibles son getters que leen el idioma actual (js/i18n.js).
  */
@@ -75,13 +79,19 @@ window.FZ = window.FZ || {};
    * de alto 2*cellH empezando en oy. Mismo estilo que LINES_8, a otra escala.
    */
   function lines8Band(oy, cellW, cellH) {
-    const W = SHEET_W - 1;
+    // La primera línea es la ranura central (corte).
+    return [[cellW, oy + cellH, cellW * 3, oy + cellH], ...foldMarks(oy, 4, cellW, cellH, SHEET_W)];
+  }
+
+  /** Marcas de doblado de una franja de "cols" x 2 celdas que empieza en oy. */
+  function foldMarks(oy, cols, cellW, cellH, sheetW) {
+    const W = sheetW - 1;
     const top = oy;
     const mid = oy + cellH;
     const bot = oy + 2 * cellH - 1;
-    const xs = [0, cellW, cellW * 2, cellW * 3, W];
-    const out = [[cellW, mid, cellW * 3, mid]]; // ranura central (corte)
-    for (const x of xs) {
+    const out = [];
+    for (let c = 0; c <= cols; c++) {
+      const x = Math.min(W, c * cellW);
       const x1 = Math.max(0, x - 32);
       const x2 = Math.min(W, x + 32);
       out.push([x1, top, x2, top], [x, top, x, top + 31]);
@@ -90,6 +100,58 @@ window.FZ = window.FZ || {};
     }
     return out;
   }
+
+  // ---------------------------------------------------------------------------
+  // Formato mini: dos tiras de 8 x 2 celdas, impresas por una sola cara.
+  // Hoja A3 a 294 ppp (o A4 a 416 ppp: son los mismos píxeles). No llega a 300 ppp
+  // en A3 porque Safari en iPhone no admite lienzos de más de 16.777.216 píxeles.
+  // ---------------------------------------------------------------------------
+  const MINI_W = 608;
+  const MINI_H = 860;
+  const MINI_SHEET_W = MINI_W * 8;  // 4864
+  const MINI_SHEET_H = MINI_H * 4;  // 3440
+
+  // Orden de las 14 posiciones de una tira, según la maqueta en papel:
+  //   arriba (cabeza abajo)  11 10  9  8  7  6  5  4
+  //   abajo                  12 13 14  X  X  1  2  3
+  // X = cara rayada, sin página: queda escondida dentro de la hoja 7/8.
+  const MINI_TOP = [11, 10, 9, 8, 7, 6, 5, 4];
+  const MINI_BOTTOM = [12, 13, 14, 'X', 'X', 1, 2, 3];
+
+  /** pages: lo que va en cada una de las 14 posiciones de la tira. */
+  function miniStrip(oy, pages) {
+    const at = (p) => (p === 'X' ? 'X' : pages[p - 1]);
+    return [
+      ...MINI_TOP.map((p, c) => [c * MINI_W, oy, at(p), 180]),
+      ...MINI_BOTTOM.map((p, c) => [c * MINI_W, oy + MINI_H, at(p), 0])
+    ];
+  }
+
+  function miniSheet(strip1, strip2) {
+    const half = MINI_H * 2;
+    // Dos cortes por tira en el pliegue central: columnas 2-3 y 6-7.
+    const slits = [MINI_H, half + MINI_H].flatMap((y) => [
+      { line: [MINI_W, y, MINI_W * 3, y], width: 5, halo: 9, label: null },
+      { line: [MINI_W * 5, y, MINI_W * 7, y], width: 5, halo: 9, label: null }
+    ]);
+    return {
+      label: '',
+      w: MINI_SHEET_W, h: MINI_SHEET_H,
+      cellW: MINI_W, cellH: MINI_H,
+      cells: [...miniStrip(0, strip1), ...miniStrip(half, strip2)],
+      lines: [
+        ...foldMarks(0, 8, MINI_W, MINI_H, MINI_SHEET_W),
+        ...foldMarks(half, 8, MINI_W, MINI_H, MINI_SHEET_W)
+      ],
+      cutLines: [
+        ...slits,
+        // El rótulo va sobre las caras rayadas, para no tocar ninguna imagen.
+        { line: [0, half, MINI_SHEET_W, half], width: 7, halo: 11, label: [MINI_W * 3 + 40, half - 64] }
+      ]
+    };
+  }
+
+  const range = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
 
   FZ.SHEET_W = SHEET_W;
   FZ.SHEET_H = SHEET_H;
@@ -169,6 +231,30 @@ window.FZ = window.FZ || {};
         lines: [...lines8Band(0, 877, 620), ...lines8Band(1240, 877, 620)],
         cutLines: [[0, 1240, SHEET_W, 1240]]
       }]
+    },
+
+    // Mini: dos minifanzines que se pegan entre sí. Las posiciones 14 y 15 pasan a ser caras de pegado (G1 y G2)
+    // y el contenido se numera de corrido, así que quedan 26 páginas.
+    '26p': {
+      id: '26p',
+      get name() { return FZ.t('fmt.26p.name'); },
+      get description() { return FZ.t('fmt.26p.desc'); },
+      get note() { return FZ.t('fmt.26p.note'); },
+      get tip() { return FZ.t('fmt.26p.tip'); },
+      icon: 'assets/f26p.png',
+      instructions: 'assets/instr-26p.svg',
+      // El mismo PNG sirve para los dos tamaños: solo cambia la resolución declarada.
+      papers: [
+        { id: 'a3', dpi: MINI_SHEET_W / (420 / 25.4) },
+        { id: 'a4', dpi: MINI_SHEET_W / (297 / 25.4) }
+      ],
+      pageW: MINI_W, pageH: MINI_H,
+      pages: 26,
+      get labels() { return { 13: FZ.t('page.end1'), 14: FZ.t('page.start2') }; },
+      get gluePages() {
+        return { X: [], G1: FZ.t('print.gMini.1'), G2: FZ.t('print.gMini.2') };
+      },
+      sheets: [miniSheet([...range(1, 13), 'G1'], ['G2', ...range(14, 26)])]
     },
 
     '8x2p': {

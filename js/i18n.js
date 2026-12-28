@@ -24,6 +24,10 @@ window.FZ = window.FZ || {};
       'fmt.14p.name': '14 landscape pages',
       'fmt.14p.desc': 'Two landscape 7-page mini zines glued together',
       'fmt.14p.tip': 'Print on landscape A4, at 100&nbsp;% and 300&nbsp;dpi (no “fit to page”). First cut along the <b>thick centre line</b>: you get two strips. Fold and cut each strip like an 8-page zine, then glue the hatched page of the first one to the hatched page of the second one.',
+      'fmt.26p.name': '26 mini pages',
+      'fmt.26p.desc': 'Two 13-page mini zines on a single sheet, glued together',
+      'fmt.26p.note': '<b>Best printed on A3.</b> The result is really “mini”: each page measures about 5.2 × 7.4&nbsp;cm on A3, and only 3.7 × 5.2&nbsp;cm on A4.',
+      'fmt.26p.tip': 'Better on <b>A3</b>: on A4 each page is only 3.7 × 5.2&nbsp;cm. Print in landscape, on one side only, with the PNG for your paper size. First cut along the <b>thick centre line</b>: you get two strips. On each strip, cut only the <b>two dashed lines</b> along the centre fold (the plain hatched sides stay attached and end up hidden inside). Fold both and glue together the two sides marked “GLUE HERE”.',
       'fmt.8x2p.name': '8 pages, double-sided',
       'fmt.8x2p.desc': '16-page zine: 8 on each side of an A4 sheet',
       'fmt.batch.name': 'From PDF or ZIP',
@@ -73,6 +77,8 @@ window.FZ = window.FZ || {};
       'result.title': 'Zine preview',
       'download.png': 'Download PNG (300 dpi)',
       'download.pngSide': 'Download PNG {side} (300 dpi)',
+      'download.a3': 'Download PNG for A3 (recommended)',
+      'download.a4': 'Download PNG for A4',
       'tip.duplex': 'Print <b>side A</b> on one side and <b>side B</b> on the other side of the same A4 sheet (double-sided, flip on long edge), at 100&nbsp;% and 300&nbsp;dpi. ',
       'tip.single': 'Print on landscape A4, at 100&nbsp;% and 300&nbsp;dpi (no “fit to page”). ',
       'tip.follow': 'Then follow the <a href="{href}" target="_blank" rel="noopener">folding and assembly instructions</a>.',
@@ -118,7 +124,9 @@ window.FZ = window.FZ || {};
       'print.glueNext': ['to the first page', 'of zine {n}'],
       'print.gluePrev': ['to the last page', 'of zine {n}'],
       'print.g14.1': ['GLUE HERE', 'to the hatched cover', 'of mini zine 2'],
-      'print.g14.2': ['GLUE HERE', 'to the hatched back cover', 'of mini zine 1']
+      'print.g14.2': ['GLUE HERE', 'to the hatched back cover', 'of mini zine 1'],
+      'print.gMini.1': ['GLUE HERE', 'to the start', 'of mini zine 2'],
+      'print.gMini.2': ['GLUE HERE', 'to the end', 'of mini zine 1']
     },
 
     es: {
@@ -135,6 +143,10 @@ window.FZ = window.FZ || {};
       'fmt.14p.name': '14 páginas apaisadas',
       'fmt.14p.desc': 'Dos minifanzines apaisados de 7 páginas que se pegan entre sí',
       'fmt.14p.tip': 'Imprime en A4 apaisado, al 100&nbsp;% y a 300&nbsp;ppp (sin «ajustar a la página»). Corta primero por la <b>línea central gruesa</b>: salen dos tiras. Dobla y corta cada tira como un fanzine de 8 páginas y pega la página rayada del primero con la página rayada del segundo.',
+      'fmt.26p.name': '26 páginas mini',
+      'fmt.26p.desc': 'Dos minifanzines de 13 páginas en una sola hoja que se pegan entre sí',
+      'fmt.26p.note': '<b>Funciona mejor en A3.</b> El resultado es muy «mini»: cada página mide unos 5,2 × 7,4&nbsp;cm en A3 y solo 3,7 × 5,2&nbsp;cm en A4.',
+      'fmt.26p.tip': 'Mejor en <b>A3</b>: en A4 cada página mide solo 3,7 × 5,2&nbsp;cm. Imprime en apaisado, por una sola cara, con el PNG de tu tamaño de papel. Corta primero por la <b>línea central gruesa</b>: salen dos tiras. En cada tira, corta solo las <b>dos líneas discontinuas</b> del pliegue central (las caras rayadas sin texto no se separan y quedan escondidas dentro). Dobla las dos y pega entre sí las dos caras que dicen «PEGAR AQUÍ».',
       'fmt.8x2p.name': '8 páginas a doble cara',
       'fmt.8x2p.desc': 'Fanzine de 16 páginas: 8 por cada cara de un A4',
       'fmt.batch.name': 'Desde PDF o ZIP',
@@ -184,6 +196,8 @@ window.FZ = window.FZ || {};
       'result.title': 'Previsualización del zine',
       'download.png': 'Descargar PNG (300 ppp)',
       'download.pngSide': 'Descargar PNG {side} (300 ppp)',
+      'download.a3': 'Descargar PNG para A3 (recomendado)',
+      'download.a4': 'Descargar PNG para A4',
       'tip.duplex': 'Imprime la <b>cara A</b> por un lado y la <b>cara B</b> por el otro de la misma hoja A4 (doble cara, volteo por el borde largo), al 100&nbsp;% y a 300&nbsp;ppp. ',
       'tip.single': 'Imprime en A4 apaisado, al 100&nbsp;% y a 300&nbsp;ppp (sin «ajustar a la página»). ',
       'tip.follow': 'Luego sigue las <a href="{href}" target="_blank" rel="noopener">instrucciones de doblado y montaje</a>.',
@@ -228,7 +242,9 @@ window.FZ = window.FZ || {};
       'print.glueNext': ['con la primera página', 'del fanzine {n}'],
       'print.gluePrev': ['con la última página', 'del fanzine {n}'],
       'print.g14.1': ['PEGAR AQUÍ', 'con la portada rayada', 'del 2º minifanzine'],
-      'print.g14.2': ['PEGAR AQUÍ', 'con la contraportada rayada', 'del 1º minifanzine']
+      'print.g14.2': ['PEGAR AQUÍ', 'con la contraportada rayada', 'del 1º minifanzine'],
+      'print.gMini.1': ['PEGAR AQUÍ', 'con el principio', 'del 2º minifanzine'],
+      'print.gMini.2': ['PEGAR AQUÍ', 'con el final', 'del 1º minifanzine']
     }
   };
 

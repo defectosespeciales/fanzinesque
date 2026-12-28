@@ -451,3 +451,131 @@ def pa_rings():
     return s
 
 compose([pp_sheets(), pa_holes(), pa_rings()], 'instr-anillables.svg')
+
+# --- 26 páginas mini -------------------------------------------------------
+# Tira de 8 x 2 celdas. Rayado = cara escondida; gris con gota = cara de pegado.
+HIDDEN = (3, 4)
+
+def mini_strip(x, y, w, h, glue_col=None, slits=False, creases=False):
+    cw, ch = w / 8, h / 2
+    s = sheet(x, y, w, h, 8, 2, creases=creases, hatch=[(c, 1) for c in HIDDEN])
+    if glue_col is not None:
+        s += rect(x + glue_col * cw, y + ch, cw, ch, 'back')
+        s += glue(x + (glue_col + 0.5) * cw, y + 1.5 * ch + 1, min(cw, ch) / 42)
+    if slits:
+        for c in (1, 5):
+            s += line(x + c * cw, y + ch, x + (c + 2) * cw, y + ch, 'cut')
+    return s
+
+def mini_cut(g):
+    w, h = 200, 142
+    x, y = (PW - w) / 2 + 8, (PH - h) / 2 + 12
+    s = mini_strip(x, y, w, h / 2, g[0]) + mini_strip(x, y + h / 2, w, h / 2, g[1])
+    s += line(x - 6, y + h / 2, x + w + 6, y + h / 2, 'cut')
+    return s + scissors(x - 22, y + h / 2, 0, 0.95)
+
+def mini_split(g):
+    w, h = 200, 71
+    x = (PW - w) / 2 - 10
+    s = mini_strip(x, 42, w, h, g[0]) + mini_strip(x, 129, w, h, g[1])
+    s += straight(x + w + 18, 88, x + w + 18, 64) + straight(x + w + 18, 154, x + w + 18, 178)
+    return s
+
+def mini_x2(svg):
+    """Marca de 'repetir con las dos tiras'."""
+    b = ''.join(rect(46 + i * 6, 12 + i * 6, 38, 14, 'paper') for i in (1, 0))
+    return svg + b
+
+def mini_creases():
+    w, h = 232, 82
+    x, y = (PW - w) / 2, (PH - h) / 2 + 14
+    s = mini_strip(x, y, w, h, creases=True)
+    for c in range(1, 8):
+        xx = x + w * c / 8
+        s += curved(xx - 11, y - 8, xx + 11, y - 8, bend=-0.6)
+    return s
+
+def mini_slits():
+    w, h = 232, 82
+    x, y = (PW - w) / 2, (PH - h) / 2 + 14
+    s = mini_strip(x, y, w, h, slits=True)
+    for c in (2, 6):
+        s += scissors(x + c * w / 8, y - 20, 90, 0.85)
+        s += line(x + c * w / 8, y - 2, x + c * w / 8, y + h / 2 - 5, 'fold')
+    return s
+
+def mini_half():
+    """Doblar a lo largo hacia atrás: lo impreso queda por fuera."""
+    w, h = 220, 82
+    x, y = (PW - w) / 2 - 8, 40
+    s = mini_strip(x, y, w, h, slits=True)
+    s += line(x - 8, y + h / 2, x + w + 8, y + h / 2, 'fold')
+    s += curved(x + w + 6, y + h - 8, x + w + 6, y + 10, bend=0.6)
+    s += straight(x + w / 2, y + h + 8, x + w / 2, y + h + 26)
+    yy = y + h + 36
+    s += rect(x + 5, yy - 5, w, h / 2, 'back') + sheet(x, yy, w, h / 2, 8, 1, creases=False)
+    return s
+
+# A partir de aquí la tira se ve desde arriba, de canto. "back" = lado de las
+# caras rayadas (arriba en el dibujo).
+def edge(pts, w=3):
+    return ('<polyline points="' + ' '.join(f'{x:.1f},{y:.1f}' for x, y in pts)
+            + f'" fill="none" stroke="#333" stroke-width="{w}" stroke-linejoin="round" stroke-linecap="round"/>')
+
+def dot(x, y): return f'<circle cx="{x:.1f}" cy="{y:.1f}" r="3.6" class="ink"/>'
+
+def mini_push():
+    """Al empujar los extremos se abren dos rombos (las zonas cortadas)."""
+    y, d = 112, 19
+    L0, L1, L2 = 34, 62, 106
+    R2, R1, R0 = PW - 106, PW - 62, PW - 34
+    s = rect(L2, y - 11, R2 - L2, 9, 'hatch')
+    for p, q in ((L0, L1), (L2, R2), (R1, R0)):
+        s += edge([(p, y - 2), (q, y - 2)]) + edge([(p, y + 2), (q, y + 2)])
+    for p, q in ((L1, L2), (R2, R1)):
+        m = (p + q) / 2
+        s += poly([(p, y), (m, y - d), (q, y), (m, y + d)], 'paper')
+        s += straight(m, y - d - 6, m, y - d - 26) + straight(m, y + d + 6, m, y + d + 26)
+    s += straight(6, y, 27, y) + straight(PW - 6, y, PW - 27, y)
+    return s
+
+def mini_star():
+    """Rombos cerrados en hojas; el centro se dobla con las caras rayadas hacia dentro."""
+    y, L, R, n = 104, 98, PW - 98, 44
+    m = (L + R) / 2
+    top = y + 34
+    s = poly([(L + 7, y - 3), (m, top - 6), (R - 7, y - 3), (R - 14, y - 9), (m, top - 17), (L + 14, y - 9)], 'hatch')
+    s += edge([(L, y), (m, top), (R, y)], 5)
+    for p, k in ((L, -1), (R, 1)):
+        s += edge([(p, y), (p + k * n, y)], 5)
+        s += edge([(p, y), (p + k * 8, y - n)], 5) + edge([(p, y), (p + k * 8, y + n)], 5)
+        s += dot(p, y)
+    s += straight(m, y - 44, m, y + 8)
+    s += straight(28, y + 72, 74, y + 72) + straight(PW - 28, y + 72, PW - 74, y + 72)
+    return s
+
+def mini_fan():
+    """Las siete hojas alrededor del lomo, vistas desde arriba, y cómo se cierran."""
+    cx, cy, r = PW / 2, 74, 92
+    s = ''
+    for i in range(7):
+        t = math.radians(-6 + i * 32)
+        s += edge([(cx, cy), (cx + r * math.cos(t), cy + r * math.sin(t))], 7 if i == 3 else 4)
+    s += dot(cx, cy)
+    s += curved(cx + r + 12, cy + 6, cx + 52, cy + r + 14, bend=-0.3)
+    s += curved(cx - r - 12, cy + 6, cx - 52, cy + r + 14, bend=0.3)
+    return s
+
+def mini_glue():
+    w, h = 74, 104
+    y = 74
+    s = booklet(28, y, w, h, 'back', layers=3) + booklet(PW - w - 38, y, w, h, 'back', layers=3)
+    s += glue(28 + w / 2, y + h / 2, 1.1) + glue(PW - w / 2 - 38, y + h / 2, 1.1)
+    s += straight(28 + w + 16, y + h / 2, PW - w - 46, y + h / 2, 'arrow2')
+    return s
+
+def mini_steps(g):
+    return [mini_cut(g), mini_split(g), mini_x2(mini_creases()), mini_x2(mini_slits()),
+            mini_x2(mini_half()), mini_x2(mini_push()), mini_x2(mini_star()), mini_x2(mini_fan())]
+
+compose(mini_steps((2, 5)) + [mini_glue(), pp_done()], 'instr-26p.svg')
