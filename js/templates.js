@@ -21,9 +21,6 @@
  * variants / parent: una plantilla con "variants" (lista de ids) ofrece varias opciones dentro de
  *         su apartado; las que llevan "parent" no tienen botón propio en el selector de formatos.
  *
- * twoCovers: son dos fanzines con portada propia; el PDF para compartir se abre página a página,
- *         porque en dobles páginas la segunda portada quedaría junto a otra página.
- *
  * Para añadir un formato nuevo basta con añadir una entrada a FZ.TEMPLATES.
  * Los textos visibles son getters que leen el idioma actual (js/i18n.js).
  */
@@ -376,7 +373,6 @@ window.FZ = window.FZ || {};
       instructions: 'assets/instr-tete-beche.svg',
       pages: 14,
       get labels() { return pairLabels(); },
-      twoCovers: true,
       papers: PAPERS_PORTRAIT,
       pageW: A8_W, pageH: A8_H,
       get gluePages() { return { G: FZ.t('print.gTb') }; },
@@ -404,7 +400,6 @@ window.FZ = window.FZ || {};
       instructions: 'assets/instr-tete-beche-7x10.svg',
       pages: 14,
       get labels() { return pairLabels(); },
-      twoCovers: true,
       pageW: 877, pageH: 1240,
       get gluePages() { return { G: FZ.t('print.gTb') }; },
       sheets: pairSheets()
@@ -420,7 +415,6 @@ window.FZ = window.FZ || {};
       instructions: 'assets/instr-dos-a-dos.svg',
       pages: 14,
       get labels() { return pairLabels(); },
-      twoCovers: true,
       pageW: 877, pageH: 1240,
       get gluePages() { return { G: FZ.t('print.gDd') }; },
       sheets: pairSheets()

@@ -28,7 +28,7 @@ It is bilingual: it starts in English, or in Spanish if your browser is set to S
 The 16-page, 16 landscape, 14 landscape and tête-bêche 5 × 7 cm formats can be downloaded for **A4** (sizes above, 300 dpi) or **A3** (4864 × 3440 or 3440 × 4864, 294 dpi). On A3 each page measures about 7.4 × 10.5 cm (10.5 × 7.4 cm in the landscape formats).
 
 #### PDF to share
-Next to the PNG buttons, every manual format also offers a **PDF to read on screen and share** (not for printing): one zine page per PDF page, in reading order and upright, with no cut marks or glue pages. It asks the viewer to open it like a book (cover alone, then double pages); the tête-bêche and dos-à-dos formats open page by page, the first zine and then the second. The “two identical zines” option includes the zine once. A ZIP of images can also be downloaded as a single PDF.
+Next to the PNG buttons, every manual format also offers a **PDF to read on screen and share** (not for printing): one zine page per PDF page, in reading order and upright, with no cut marks or glue pages. It opens page by page, like any ordinary PDF. In the tête-bêche and dos-à-dos formats, the first zine comes first and then the second. The “two identical zines” option includes the zine once. A ZIP of images can also be downloaded as a single PDF.
 
 #### From PDF or ZIP
 Upload a **PDF** (any size, meant for A4) or a **ZIP of portrait images**. ZIP images are sorted by name in natural order (`img2` comes before `img10`); `__MACOSX` and hidden files are ignored. Each page or image becomes one zine page, **centre-cropped** to 1:1.414. Landscape pages are not rotated. **8-page** zines are always made.
@@ -73,7 +73,7 @@ Es bilingüe: arranca en inglés, o en español si el navegador está en españo
 Los formatos de 16 páginas, 16 apaisadas, 14 apaisadas y tête-bêche 5 × 7 cm se pueden descargar para **A4** (tamaños de la tabla, 300 ppp) o para **A3** (4864 × 3440 o 3440 × 4864, 294 ppp). En A3 cada página mide unos 7,4 × 10,5 cm (10,5 × 7,4 cm en los apaisados).
 
 #### PDF para compartir
-Junto a los botones de PNG, todos los formatos manuales ofrecen también un **PDF para leer en pantalla y compartir** (no para imprimir): una página del fanzine por página del PDF, en orden de lectura y del derecho, sin marcas de corte ni caras de pegado. Pide al visor que lo abra como un libro (portada sola y luego dobles páginas); los formatos tête-bêche y dos-à-dos se abren página a página, primero un fanzine y luego el otro. La opción de «dos fanzines iguales» incluye el fanzine una sola vez. Un ZIP de imágenes también se puede descargar como un solo PDF.
+Junto a los botones de PNG, todos los formatos manuales ofrecen también un **PDF para leer en pantalla y compartir** (no para imprimir): una página del fanzine por página del PDF, en orden de lectura y del derecho, sin marcas de corte ni caras de pegado. Se abre página a página, como un PDF corriente. En los formatos tête-bêche y dos-à-dos va primero un fanzine y luego el otro. La opción de «dos fanzines iguales» incluye el fanzine una sola vez. Un ZIP de imágenes también se puede descargar como un solo PDF.
 
 #### Desde PDF o ZIP (nuevo)
 Se sube un **PDF** (cualquier tamaño, pensado para A4) o un **ZIP de imágenes en vertical**. Las imágenes del ZIP se ordenan por nombre en orden natural (`img2` va antes que `img10`) y se ignoran `__MACOSX` y los archivos ocultos. Cada página o imagen pasa a ser una página de fanzine, **recortada al centro** a 1:1,414. Las apaisadas no se giran. Siempre se generan fanzines de **8 páginas**.

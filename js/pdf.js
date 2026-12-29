@@ -35,9 +35,9 @@ window.FZ = window.FZ || {};
   /**
    * count: número de páginas. getPage(i) devuelve (o promete) el canvas de la página i (desde 0);
    * se vacía en cuanto se ha comprimido, para no acumular memoria.
-   * spreads: pide al visor que lo abra como un libro (portada sola y luego dobles páginas).
+   * No fija ningún modo de apertura (PageLayout): se abre página a página, como un PDF corriente.
    */
-  async function build(count, getPage, { spreads = true } = {}) {
+  async function build(count, getPage) {
     const parts = [];
     const offsets = []; // offsets[n] = posición del objeto n
     let pos = 0;
@@ -59,7 +59,7 @@ window.FZ = window.FZ || {};
     const id = (i) => 3 + i * 3;
 
     put('%PDF-1.4\n');
-    obj(1, `<< /Type /Catalog /Pages 2 0 R /PageLayout /${spreads ? 'TwoPageRight' : 'SinglePage'} >>`);
+    obj(1, '<< /Type /Catalog /Pages 2 0 R >>');
     obj(2, `<< /Type /Pages /Count ${count} /Kids [${Array.from({ length: count }, (_, i) => `${id(i)} 0 R`).join(' ')}] >>`);
 
     for (let i = 0; i < count; i++) {
@@ -89,7 +89,7 @@ window.FZ = window.FZ || {};
   /** PDF de un formato manual, con las imágenes y los ajustes de "slots". */
   function fromSlots(t, slots) {
     const { w, h } = pageSize(t.pageW, t.pageH);
-    return build(t.pages, (i) => FZ.render.renderPage(slots[i].image, slots[i].mode, w, h), { spreads: !t.twoCovers });
+    return build(t.pages, (i) => FZ.render.renderPage(slots[i].image, slots[i].mode, w, h));
   }
 
   /** PDF con todas las imágenes de un ZIP, recortadas igual que en los fanzines. */
