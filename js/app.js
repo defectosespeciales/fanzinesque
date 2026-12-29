@@ -390,6 +390,14 @@ window.FZ = window.FZ || {};
 
     const base = `fanzinesque-${t.id}-${stamp()}`;
 
+    // Un solo PDF por fanzine, aunque la impresión lleve dos hojas.
+    const pdfButton = button(t_('download.pdf'), async () => {
+      FZ.exporter.download(await FZ.pdf.fromSlots(t, slots), `${base}.pdf`);
+    });
+    const pdfHint = document.createElement('p');
+    pdfHint.className = 'hint';
+    pdfHint.textContent = t_('download.pdf.hint');
+
     sheets.forEach((sheet, i) => {
       const fig = document.createElement('figure');
       if (sheet.label) {
@@ -402,9 +410,10 @@ window.FZ = window.FZ || {};
       out.appendChild(fig);
 
       const suffix = sheet.id ? '-' + sheet.id : '';
+      const row = document.createElement('div');
+      row.className = 'actions';
+      fig.appendChild(row);
       if (t.papers) {
-        const row = document.createElement('div');
-        row.className = 'actions';
         for (const paper of t.papers) {
           const key = 'download.' + paper.id + (paper.recommended ? '.rec' : '');
           row.appendChild(button(t_(key), async () => {
@@ -412,15 +421,23 @@ window.FZ = window.FZ || {};
             FZ.exporter.download(blob, `${base}${suffix}-${paper.id}.png`);
           }));
         }
-        fig.appendChild(row);
         return;
       }
 
-      const b = button(sheet.label ? t_('download.pngSide', { side: sheet.label }) : t_('download.png'), async () => {
+      row.appendChild(button(sheet.label ? t_('download.pngSide', { side: sheet.label }) : t_('download.png'), async () => {
         FZ.exporter.download(await FZ.exporter.sheetToPng(sheet.canvas), `${base}${suffix}.png`);
-      });
-      fig.appendChild(b);
+      }));
     });
+
+    // Con una hoja, el PDF va junto a los PNG; con dos, en su propia fila debajo de ambas.
+    let pdfRow = out.querySelector('.actions');
+    if (sheets.length > 1) {
+      pdfRow = document.createElement('div');
+      pdfRow.className = 'actions';
+      out.appendChild(pdfRow);
+    }
+    pdfRow.appendChild(pdfButton);
+    pdfRow.after(pdfHint);
 
     const tip = document.createElement('p');
     tip.className = 'tip';

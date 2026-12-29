@@ -109,13 +109,28 @@ window.FZ = window.FZ || {};
     h.textContent = t_(results.length === 1 ? 'batch.done.one' : 'batch.done.many', { n: results.length });
     out.appendChild(h);
 
+    // De un ZIP de imágenes también se puede sacar un PDF para compartir (si la fuente ya es un PDF, sobra).
+    const source = st.source;
+    const withPdf = source.kind === 'zip';
+    const top = document.createElement('div');
+    top.className = 'actions';
     if (results.length > 1) {
-      const top = document.createElement('div');
-      top.className = 'actions';
       top.appendChild(FZ.ui.button(t_('batch.zipAll', { n: results.length }), async () => {
         FZ.exporter.download(await FZ.batch.zipResults(results, base), `${base}.zip`);
       }, 'primary'));
-      out.appendChild(top);
+    }
+    if (withPdf) {
+      const { pageW, pageH } = FZ.TEMPLATES['8p'];
+      top.appendChild(FZ.ui.button(t_('download.pdf'), async () => {
+        FZ.exporter.download(await FZ.pdf.fromSource(source, pageW, pageH), `${base}.pdf`);
+      }));
+    }
+    if (top.children.length) out.appendChild(top);
+    if (withPdf) {
+      const hint = document.createElement('p');
+      hint.className = 'hint';
+      hint.textContent = t_('download.pdf.hint');
+      out.appendChild(hint);
     }
 
     const grid = document.createElement('div');
