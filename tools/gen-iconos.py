@@ -87,5 +87,3 @@ icon('ftete-beche.png', f(42, 125, 154, 66, 2, glued=True, thick=13), extra=head
 icon('ftete-beche-7x10.png', f(30, 125, 172, 84, 2, glued=True), extra=heads(54, 88, 20))
 icon('f8x2p.png', f(44, 125, 174, 100, 6), extra=staple)
 icon('flibropdf.png', *[f(46, y, 154, 27, 2, thick=11, thin=4) for y in (42, 125, 208)])
-# Para el formato de dos fanzines de 8 páginas apaisadas en el mismo folio.
-icon('f8p-apaisado-x2.png', *[f(10, y, 190, 44, 2) for y in (62, 188)])
