@@ -18,11 +18,14 @@ It is bilingual: it starts in English, or in Spanish if your browser is set to S
 | 16 pages | 1 A4 PNG (portrait, 2480 × 3508). Page 16 is glued to page 15 by their blank sides |
 | 16 landscape pages | 1 A4 PNG (landscape, 3508 × 2480), with the same layout and cuts |
 | 14 landscape pages | 1 A4 PNG: two landscape 7-page mini zines (top half 1–7, bottom half 8–14) joined by gluing their hatched pages. It has a thicker centre cut line |
+| 14 landscape pages, “two identical 8-page zines” option | 1 A4 PNG: the same 8 landscape pages repeated on both halves. Cut along the centre line to get two separate zines, with no glue |
 | 26 mini pages | 1 PNG (4864 × 3440), downloadable for A3 (recommended) or A4: two 13-page mini zines (top half 1–13, bottom half 14–26) joined by gluing the sides marked “GLUE HERE”. Pages are about 5.2 × 7.4 cm on A3 and 3.7 × 5.2 cm on A4 |
 | Tête-bêche 5 × 7 cm | 1 portrait A4 PNG: two 7-page zines (top half 1–7, bottom half 8–14) glued by their back covers, one upside down. Two covers, one on each side |
 | Tête-bêche 7 × 10 cm | 2 landscape A4 PNG (sheet 1 and sheet 2), one side only: the same as above, with one A4 per zine |
 | Dos-à-dos 7 × 10 cm | 2 landscape A4 PNG (sheet 1 and sheet 2), one side only: two 7-page zines (1–7 and 8–14) glued by their back covers, both upright, with the spines on opposite sides |
 | 8 pages, double-sided | 2 PNG (side A and side B) |
+
+The 16-page, 16 landscape, 14 landscape and tête-bêche 5 × 7 cm formats can be downloaded for **A4** (sizes above, 300 dpi) or **A3** (4864 × 3440 or 3440 × 4864, 294 dpi). On A3 each page measures about 7.4 × 10.5 cm (10.5 × 7.4 cm in the landscape formats).
 
 #### From PDF or ZIP
 Upload a **PDF** (any size, meant for A4) or a **ZIP of portrait images**. ZIP images are sorted by name in natural order (`img2` comes before `img10`); `__MACOSX` and hidden files are ignored. Each page or image becomes one zine page, **centre-cropped** to 1:1.414. Landscape pages are not rotated. **8-page** zines are always made.
@@ -57,11 +60,14 @@ Es bilingüe: arranca en inglés, o en español si el navegador está en españo
 | 16 páginas | 1 PNG A4 (vertical, 2480 × 3508). La 16 se pega con la 15 por el dorso |
 | 16 páginas apaisadas | 1 PNG A4 (apaisado, 3508 × 2480), con la misma colocación y los mismos cortes |
 | 14 páginas apaisadas | 1 PNG A4: dos minifanzines apaisados de 7 páginas (mitad superior 1–7, mitad inferior 8–14) que se unen pegando sus páginas rayadas. Lleva una línea de corte central más gruesa |
+| 14 páginas apaisadas, opción «dos fanzines iguales de 8 páginas» | 1 PNG A4: las mismas 8 páginas apaisadas repetidas en las dos mitades. Se corta por la línea central y salen dos fanzines independientes, sin pegar nada |
 | 26 páginas mini | 1 PNG (4864 × 3440), que se descarga para A3 (recomendado) o A4: dos minifanzines de 13 páginas (mitad superior 1–13, mitad inferior 14–26) que se unen pegando las caras marcadas «PEGAR AQUÍ». Cada página mide unos 5,2 × 7,4 cm en A3 y 3,7 × 5,2 cm en A4 |
 | Tête-bêche 5 × 7 cm | 1 PNG A4 vertical: dos fanzines de 7 páginas (mitad superior 1–7, mitad inferior 8–14) pegados por la contraportada, uno cabeza abajo. Tiene dos portadas, una por cada lado |
 | Tête-bêche 7 × 10 cm | 2 PNG A4 apaisados (hoja 1 y hoja 2), por una sola cara: igual que el anterior, con un A4 por fanzine |
 | Dos-à-dos 7 × 10 cm | 2 PNG A4 apaisados (hoja 1 y hoja 2), por una sola cara: dos fanzines de 7 páginas (1–7 y 8–14) pegados por la contraportada, los dos derechos y con los lomos en lados opuestos |
 | 8 páginas a doble cara | 2 PNG (cara A y cara B) |
+
+Los formatos de 16 páginas, 16 apaisadas, 14 apaisadas y tête-bêche 5 × 7 cm se pueden descargar para **A4** (tamaños de la tabla, 300 ppp) o para **A3** (4864 × 3440 o 3440 × 4864, 294 ppp). En A3 cada página mide unos 7,4 × 10,5 cm (10,5 × 7,4 cm en los apaisados).
 
 #### Desde PDF o ZIP (nuevo)
 Se sube un **PDF** (cualquier tamaño, pensado para A4) o un **ZIP de imágenes en vertical**. Las imágenes del ZIP se ordenan por nombre en orden natural (`img2` va antes que `img10`) y se ignoran `__MACOSX` y los archivos ocultos. Cada página o imagen pasa a ser una página de fanzine, **recortada al centro** a 1:1,414. Las apaisadas no se giran. Siempre se generan fanzines de **8 páginas**.
